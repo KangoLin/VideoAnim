@@ -1,46 +1,51 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-resolution="landscape">
+<html lang="zh-CN" data-resolution="landscape_16_9">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=1920, height=1080">
-
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-
     <style>
       @font-face {
-        font-family: 'Noto Serif SC';
+        font-family: 'Orbitron';
         font-style: normal;
         font-weight: 400;
         font-display: swap;
-        src: local('Noto Serif SC'), local('NotoSerifSC-Regular');
+        src: url('https://fonts.gstatic.com/s/orbitron/v29/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1nyGy6xpmIyXjU1pg.woff2') format('woff2');
       }
       @font-face {
-        font-family: 'Noto Serif SC';
+        font-family: 'Orbitron';
         font-style: normal;
         font-weight: 700;
         font-display: swap;
-        src: local('Noto Serif SC Bold'), local('NotoSerifSC-Bold');
+        src: url('https://fonts.gstatic.com/s/orbitron/v29/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1nyMu4xpmIyXjU1pg.woff2') format('woff2');
       }
       @font-face {
-        font-family: 'Source Han Sans SC';
+        font-family: 'Orbitron';
+        font-style: normal;
+        font-weight: 900;
+        font-display: swap;
+        src: url('https://fonts.gstatic.com/s/orbitron/v29/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1nyRO4xpmIyXjU1pg.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Microsoft YaHei';
         font-style: normal;
         font-weight: 300;
         font-display: swap;
-        src: local('Source Han Sans SC Light'), local('SourceHanSansSC-Light');
+        src: local('Microsoft YaHei Light');
       }
       @font-face {
-        font-family: 'Source Han Sans SC';
+        font-family: 'Microsoft YaHei';
         font-style: normal;
         font-weight: 400;
         font-display: swap;
-        src: local('Source Han Sans SC'), local('SourceHanSansSC-Regular');
+        src: local('Microsoft YaHei'), local('MicrosoftYaHei');
       }
       @font-face {
-        font-family: 'Source Han Sans SC';
+        font-family: 'Microsoft YaHei';
         font-style: normal;
-        font-weight: 500;
+        font-weight: 700;
         font-display: swap;
-        src: local('Source Han Sans SC Medium'), local('SourceHanSansSC-Medium');
+        src: local('Microsoft YaHei Bold'), local('MicrosoftYaHei-Bold');
       }
 
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -49,937 +54,1422 @@
         width: 1920px;
         height: 1080px;
         overflow: hidden;
-        background: #F5F3EF;
-        color: #1a1a1a;
-        font-family: "Source Han Sans SC", "PingFang SC", sans-serif;
-        font-weight: 400;
-        -webkit-font-smoothing: antialiased;
+        background: #0a0a0f;
+        color: #ffffff;
+        font-family: "Orbitron", "Microsoft YaHei", sans-serif;
       }
-
-      :root {
-        --bg: #F5F3EF;
-        --ink: #1a1a1a;
-        --ink-soft: #4a4a4a;
-        --ink-muted: #8a8a8a;
-        --ink-faint: #c9c9c9;
-        --line: #d9d5cf;
-        --accent: #2C3E50;
-        --accent-soft: #5a7a96;
-      }
-
+      
       #root {
         position: relative;
         width: 1920px;
         height: 1080px;
         overflow: hidden;
+        background: #0a0a0f;
       }
 
       .scene {
         position: absolute;
         inset: 0;
-        width: 100%;
-        height: 100%;
       }
 
-      .scene-content {
+      /* ============================================
+         Background - Tech Grid
+         ============================================ */
+      .bg-tech {
         position: absolute;
         inset: 0;
+        background: 
+          radial-gradient(ellipse at 20% 50%, rgba(0, 245, 255, 0.08) 0%, transparent 50%),
+          radial-gradient(ellipse at 80% 80%, rgba(189, 0, 255, 0.06) 0%, transparent 50%),
+          linear-gradient(180deg, #0a0a0f 0%, #0d0d18 50%, #0a0a0f 100%);
+        z-index: 0;
       }
 
-      .serif {
-        font-family: "Noto Serif SC", "Songti SC", serif;
-      }
-
-      .thin-line {
+      .bg-grid {
         position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(0, 245, 255, 0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 245, 255, 0.08) 1px, transparent 1px);
+        background-size: 80px 80px;
+        z-index: 1;
+      }
+
+      .bg-scanline {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 245, 255, 0.02) 2px,
+          rgba(0, 245, 255, 0.02) 4px
+        );
+        z-index: 2;
+      }
+
+      /* ============================================
+         Particle Canvas
+         ============================================ */
+      #particleCanvas {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      /* ============================================
+         HUD Corner Decorations
+         ============================================ */
+      .hud-deco {
+        position: absolute;
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      .hud-corner {
+        position: absolute;
+        width: 80px;
+        height: 80px;
+        border: 2px solid #00F5FF;
+        opacity: 0.8;
+      }
+
+      .hud-corner.tl {
+        top: 40px;
+        left: 40px;
+        border-right: none;
+        border-bottom: none;
+      }
+
+      .hud-corner.tr {
+        top: 40px;
+        right: 40px;
+        border-left: none;
+        border-bottom: none;
+      }
+
+      .hud-corner.bl {
+        bottom: 40px;
+        left: 40px;
+        border-right: none;
+        border-top: none;
+      }
+
+      .hud-corner.br {
+        bottom: 40px;
+        right: 40px;
+        border-left: none;
+        border-top: none;
+      }
+
+      .hud-line {
+        position: absolute;
+        background: linear-gradient(90deg, #00F5FF 0%, transparent 100%);
         height: 1px;
-        background: var(--line);
+        z-index: 10;
+        opacity: 0.6;
       }
 
-      .dot-mark {
+      .hud-line.top {
+        top: 40px;
+        left: 120px;
+        right: 120px;
+      }
+
+      .hud-line.bottom {
+        bottom: 40px;
+        left: 120px;
+        right: 120px;
+      }
+
+      /* ============================================
+         PiP Video - Tech Frame
+         ============================================ */
+      .video-pip {
         position: absolute;
+        bottom: 180px;
+        right: 100px;
+        width: 360px;
+        height: 640px;
+        z-index: 50;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 
+          0 0 30px rgba(0, 245, 255, 0.4),
+          0 0 60px rgba(0, 245, 255, 0.2),
+          inset 0 0 0 2px rgba(0, 245, 255, 0.6);
+        transform: scale(1);
+      }
+
+      .video-pip::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, #00F5FF, #BD00FF, #00F5FF);
+        z-index: -1;
+        border-radius: 10px;
+        opacity: 0.5;
+      }
+
+      .video-pip::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: 
+          linear-gradient(180deg, transparent 0%, transparent 45%, rgba(0, 245, 255, 0.1) 50%, transparent 55%, transparent 100%);
+        background-size: 100% 8px;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      #sourceVideo {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        background: #000;
+      }
+
+      .pip-scanline {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(180deg, rgba(0, 245, 255, 0.8) 0%, transparent 100%);
+        z-index: 10;
+        animation: scanDown 3s linear infinite;
+      }
+
+      @keyframes scanDown {
+        0% { top: 0; }
+        100% { top: 100%; }
+      }
+
+      .pip-label {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        font-family: "Orbitron", monospace;
+        font-size: 10px;
+        font-weight: 700;
+        color: #00F5FF;
+        letter-spacing: 2px;
+        z-index: 20;
+        text-shadow: 0 0 10px rgba(0, 245, 255, 0.8);
+      }
+
+      .pip-status {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 20;
+      }
+
+      .status-dot {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: var(--ink);
+        background: #00FF88;
+        box-shadow: 0 0 10px #00FF88;
+        animation: pulse 1.5s ease-in-out infinite;
       }
 
-      /* Background subtle texture */
-      .bg-layer {
-        position: absolute;
-        inset: 0;
-        background: var(--bg);
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
       }
 
-      .bg-noise {
-        position: absolute;
-        inset: 0;
-        opacity: 0.025;
-        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      .status-text {
+        font-family: "Orbitron", monospace;
+        font-size: 9px;
+        color: #00FF88;
+        letter-spacing: 1px;
       }
 
-      /* Corner marks */
-      .corner-mark {
+      /* ============================================
+         Main Content Area
+         ============================================ */
+      .main-content {
         position: absolute;
-        width: 40px;
-        height: 40px;
+        top: 0;
+        left: 0;
+        width: 1200px;
+        height: 1080px;
+        padding: 100px 80px;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
       }
-      .corner-mark::before,
-      .corner-mark::after {
-        content: "";
-        position: absolute;
-        background: var(--ink);
-      }
-      .corner-mark-tl { top: 60px; left: 60px; }
-      .corner-mark-tl::before { top: 0; left: 0; width: 40px; height: 1px; }
-      .corner-mark-tl::after { top: 0; left: 0; width: 1px; height: 40px; }
-      .corner-mark-tr { top: 60px; right: 60px; }
-      .corner-mark-tr::before { top: 0; right: 0; width: 40px; height: 1px; }
-      .corner-mark-tr::after { top: 0; right: 0; width: 1px; height: 40px; }
-      .corner-mark-bl { bottom: 60px; left: 60px; }
-      .corner-mark-bl::before { bottom: 0; left: 0; width: 40px; height: 1px; }
-      .corner-mark-bl::after { bottom: 0; left: 0; width: 1px; height: 40px; }
-      .corner-mark-br { bottom: 60px; right: 60px; }
-      .corner-mark-br::before { bottom: 0; right: 0; width: 40px; height: 1px; }
-      .corner-mark-br::after { bottom: 0; right: 0; width: 1px; height: 40px; }
 
-      /* Top bar */
-      .top-bar {
+      /* Tech Header */
+      .tech-header {
         position: absolute;
         top: 60px;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 14px;
-        letter-spacing: 4px;
-        color: var(--ink-muted);
-        text-transform: uppercase;
-      }
-
-      /* Bottom bar */
-      .bottom-bar {
-        position: absolute;
-        bottom: 60px;
-        left: 50%;
-        transform: translateX(-50%);
+        left: 80px;
         display: flex;
         align-items: center;
         gap: 20px;
-      }
-      .bottom-bar-line {
-        width: 60px;
-        height: 1px;
-        background: var(--line);
-      }
-      .bottom-bar-text {
-        font-size: 13px;
-        letter-spacing: 3px;
-        color: var(--ink-muted);
+        opacity: 0;
       }
 
-      /* ============================================ */
-      /* Scene 1: Title Intro                          */
-      /* ============================================ */
-      .scene1-wrap {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        padding: 0 160px;
-      }
-
-      .scene1-eyebrow {
-        font-size: 16px;
-        letter-spacing: 6px;
-        color: var(--ink-muted);
-        margin-bottom: 40px;
-        text-transform: uppercase;
-      }
-
-      .scene1-line {
-        width: 60px;
-        height: 1px;
-        background: var(--ink);
-        margin-bottom: 40px;
-      }
-
-      .scene1-title {
-        font-family: "Noto Serif SC", serif;
-        font-size: 82px;
-        font-weight: 700;
-        color: var(--ink);
-        line-height: 1.2;
-        text-align: center;
-        letter-spacing: 2px;
-      }
-
-      .scene1-title .line-break {
-        display: block;
-      }
-
-      .scene1-title .accent-word {
-        color: var(--accent);
-        font-style: italic;
-      }
-
-      .scene1-sub {
-        font-size: 22px;
-        font-weight: 300;
-        color: var(--ink-soft);
-        margin-top: 44px;
-        text-align: center;
-        letter-spacing: 1px;
-      }
-
-      .scene1-meta {
-        position: absolute;
-        bottom: 180px;
-        display: flex;
-        gap: 48px;
-        align-items: center;
-      }
-
-      .scene1-meta-item {
-        font-size: 14px;
-        letter-spacing: 2px;
-        color: var(--ink-muted);
-      }
-
-      .scene1-meta-divider {
-        width: 1px;
-        height: 20px;
-        background: var(--ink-faint);
-      }
-
-      /* ============================================ */
-      /* Scene 2: Pain Points                          */
-      /* ============================================ */
-      .scene2-wrap {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: 0 180px;
-      }
-
-      .scene2-label {
-        font-size: 14px;
-        letter-spacing: 5px;
-        color: var(--ink-muted);
-        margin-bottom: 24px;
-        text-transform: uppercase;
-      }
-
-      .scene2-title {
-        font-family: "Noto Serif SC", serif;
-        font-size: 56px;
-        font-weight: 700;
-        color: var(--ink);
-        margin-bottom: 60px;
-        letter-spacing: 1px;
-      }
-
-      .scene2-comparison {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 80px;
-      }
-
-      .scene2-col {
-        padding: 32px 0;
-      }
-
-      .scene2-col-header {
-        font-size: 18px;
-        font-weight: 500;
-        letter-spacing: 3px;
-        color: var(--ink);
-        margin-bottom: 24px;
-        text-transform: uppercase;
-      }
-
-      .scene2-col-header .cross {
-        color: var(--ink-muted);
-        margin-right: 12px;
-      }
-
-      .scene2-col-header .check {
-        color: var(--accent);
-        margin-right: 12px;
-      }
-
-      .scene2-col-line {
+      .tech-logo {
         width: 40px;
-        height: 1px;
-        margin-bottom: 28px;
-      }
-
-      .scene2-col-bad .scene2-col-line {
-        background: var(--ink-muted);
-      }
-
-      .scene2-col-good .scene2-col-line {
-        background: var(--accent);
-      }
-
-      .scene2-list {
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-
-      .scene2-list li {
-        font-size: 22px;
-        font-weight: 300;
-        color: var(--ink-soft);
-        line-height: 1.6;
-        padding-left: 24px;
+        height: 40px;
         position: relative;
       }
 
-      .scene2-col-bad .scene2-list li::before {
-        content: "";
+      .tech-logo::before,
+      .tech-logo::after {
+        content: '';
         position: absolute;
-        left: 0;
-        top: 14px;
-        width: 10px;
-        height: 1px;
-        background: var(--ink-muted);
+        background: #00F5FF;
+        box-shadow: 0 0 10px #00F5FF;
       }
 
-      .scene2-col-good .scene2-list li::before {
-        content: "";
+      .tech-logo::before {
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 2px;
+        transform: translateY(-50%);
+      }
+
+      .tech-logo::after {
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        transform: translateX(-50%);
+      }
+
+      .tech-logo-circle {
         position: absolute;
-        left: 0;
-        top: 14px;
-        width: 10px;
-        height: 1px;
-        background: var(--accent);
+        inset: 8px;
+        border: 2px solid #BD00FF;
+        border-radius: 50%;
+        box-shadow: 0 0 15px rgba(189, 0, 255, 0.5);
       }
 
-      .scene2-stats {
-        display: flex;
-        gap: 80px;
-        margin-top: 80px;
-        padding-top: 48px;
-        border-top: 1px solid var(--line);
+      .tech-brand {
+        font-family: "Orbitron", monospace;
+        font-size: 18px;
+        font-weight: 900;
+        color: #00F5FF;
+        letter-spacing: 4px;
+        text-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
       }
 
-      .scene2-stat {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .scene2-stat-value {
-        font-family: "Noto Serif SC", serif;
-        font-size: 64px;
-        font-weight: 700;
-        color: var(--ink);
-        line-height: 1;
-      }
-
-      .scene2-stat-value.accent {
-        color: var(--accent);
-      }
-
-      .scene2-stat-label {
-        font-size: 15px;
-        font-weight: 300;
+      .tech-subtitle {
+        font-family: "Orbitron", monospace;
+        font-size: 12px;
+        color: rgba(0, 245, 255, 0.6);
         letter-spacing: 2px;
-        color: var(--ink-muted);
       }
 
-      .scene2-stat-divider {
-        width: 1px;
-        background: var(--line);
-      }
-
-      /* ============================================ */
-      /* Scene 3: Solution / Features                  */
-      /* ============================================ */
-      .scene3-wrap {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: 0 180px;
-      }
-
-      .scene3-label {
+      /* Section 1: Intro */
+      .intro-title-label {
+        font-family: "Orbitron", monospace;
         font-size: 14px;
-        letter-spacing: 5px;
-        color: var(--ink-muted);
+        font-weight: 700;
+        color: #BD00FF;
+        letter-spacing: 4px;
         margin-bottom: 24px;
-        text-transform: uppercase;
+        text-shadow: 0 0 10px rgba(189, 0, 255, 0.5);
       }
 
-      .scene3-title {
-        font-family: "Noto Serif SC", serif;
-        font-size: 52px;
-        font-weight: 700;
-        color: var(--ink);
-        margin-bottom: 16px;
-        line-height: 1.25;
+      .intro-main-title {
+        font-family: "Orbitron", "Microsoft YaHei", sans-serif;
+        font-size: 96px;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -2px;
+        margin-bottom: 32px;
       }
 
-      .scene3-title .accent {
-        color: var(--accent);
+      .title-cyan {
+        color: #00F5FF;
+        text-shadow: 
+          0 0 30px rgba(0, 245, 255, 0.8),
+          0 0 60px rgba(0, 245, 255, 0.4);
       }
 
-      .scene3-sub {
-        font-size: 20px;
-        font-weight: 300;
-        color: var(--ink-soft);
-        margin-bottom: 72px;
-        letter-spacing: 1px;
+      .title-purple {
+        color: #BD00FF;
+        text-shadow: 
+          0 0 30px rgba(189, 0, 255, 0.8),
+          0 0 60px rgba(189, 0, 255, 0.4);
       }
 
-      .scene3-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 40px;
-      }
-
-      .scene3-feature {
-        padding: 28px 0;
-        border-top: 1px solid var(--ink);
-      }
-
-      .scene3-feature-num {
-        font-family: "Noto Serif SC", serif;
-        font-size: 14px;
-        font-style: italic;
-        color: var(--ink-muted);
-        margin-bottom: 20px;
-        letter-spacing: 1px;
-      }
-
-      .scene3-feature h3 {
-        font-family: "Noto Serif SC", serif;
+      .intro-subtitle {
+        font-family: "Microsoft YaHei", sans-serif;
         font-size: 24px;
-        font-weight: 700;
-        color: var(--ink);
-        margin-bottom: 12px;
-        letter-spacing: 1px;
-      }
-
-      .scene3-feature p {
-        font-size: 16px;
         font-weight: 300;
-        color: var(--ink-soft);
+        color: rgba(255, 255, 255, 0.8);
         line-height: 1.6;
       }
 
-      /* ============================================ */
-      /* Scene 4: Kinetic / Statement                  */
-      /* ============================================ */
-      .scene4-wrap {
+      .intro-deco {
         position: absolute;
-        inset: 0;
+        bottom: 180px;
+        left: 80px;
         display: flex;
-        flex-direction: column;
-        justify-content: center;
         align-items: center;
-        padding: 0 160px;
+        gap: 16px;
       }
 
-      .scene4-mark {
-        font-family: "Noto Serif SC", serif;
-        font-size: 28px;
-        color: var(--ink-muted);
-        letter-spacing: 8px;
+      .deco-bar {
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(90deg, #00F5FF, #BD00FF);
+        border-radius: 2px;
+      }
+
+      .deco-text {
+        font-family: "Orbitron", monospace;
+        font-size: 12px;
+        color: #00F5FF;
+        letter-spacing: 2px;
+      }
+
+      /* Section 2: Key Points */
+      .key-section-title {
+        font-family: "Orbitron", monospace;
+        font-size: 16px;
+        font-weight: 700;
+        color: #00F5FF;
+        letter-spacing: 4px;
+        margin-bottom: 20px;
+        text-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
+      }
+
+      .key-section-main {
+        font-family: "Orbitron", "Microsoft YaHei", sans-serif;
+        font-size: 72px;
+        font-weight: 900;
+        color: #ffffff;
+        line-height: 1.1;
         margin-bottom: 48px;
       }
 
-      .scene4-text {
-        font-family: "Noto Serif SC", serif;
-        font-size: 96px;
-        font-weight: 700;
-        color: var(--ink);
-        text-align: center;
-        line-height: 1.15;
-        letter-spacing: 4px;
-      }
-
-      .scene4-text .word {
-        display: inline-block;
-      }
-
-      .scene4-text .accent {
-        color: var(--accent);
-      }
-
-      .scene4-text .divider {
-        display: inline-block;
-        width: 30px;
-        height: 30px;
-        margin: 0 20px;
-        vertical-align: middle;
-      }
-
-      .scene4-line {
-        width: 1px;
-        height: 80px;
-        background: var(--ink);
-        margin: 48px 0;
-      }
-
-      .scene4-sub {
-        font-size: 18px;
-        font-weight: 300;
-        color: var(--ink-muted);
-        letter-spacing: 6px;
-        text-transform: uppercase;
-      }
-
-      /* ============================================ */
-      /* Scene 5: Outro CTA                            */
-      /* ============================================ */
-      .scene5-wrap {
-        position: absolute;
-        inset: 0;
+      .key-cards {
         display: flex;
         flex-direction: column;
-        justify-content: center;
+        gap: 24px;
+      }
+
+      .key-card {
+        position: relative;
+        display: flex;
         align-items: center;
-        padding: 0 160px;
+        gap: 32px;
+        padding: 36px 40px;
+        background: rgba(0, 245, 255, 0.03);
+        border: 1px solid rgba(0, 245, 255, 0.2);
+        border-radius: 4px;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateX(-30px);
       }
 
-      .scene5-label {
-        font-size: 14px;
-        letter-spacing: 6px;
-        color: var(--ink-muted);
-        margin-bottom: 36px;
-        text-transform: uppercase;
+      .key-card::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, #00F5FF, #BD00FF);
+        box-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
       }
 
-      .scene5-line-top {
-        width: 1px;
-        height: 60px;
-        background: var(--ink);
-        margin-bottom: 36px;
+      .card-icon {
+        flex-shrink: 0;
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 245, 255, 0.1);
+        border: 1px solid rgba(0, 245, 255, 0.3);
+        border-radius: 8px;
+        font-family: "Orbitron", monospace;
+        font-size: 28px;
+        font-weight: 900;
+        color: #00F5FF;
+        text-shadow: 0 0 10px rgba(0, 245, 255, 0.8);
       }
 
-      .scene5-title {
-        font-family: "Noto Serif SC", serif;
-        font-size: 56px;
+      .card-info {
+        flex: 1;
+      }
+
+      .card-title {
+        font-family: "Microsoft YaHei", sans-serif;
+        font-size: 28px;
         font-weight: 700;
-        color: var(--ink);
-        text-align: center;
-        line-height: 1.3;
+        color: #ffffff;
+        margin-bottom: 8px;
+      }
+
+      .card-desc {
+        font-family: "Microsoft YaHei", sans-serif;
+        font-size: 18px;
+        font-weight: 300;
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      .card-glow {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 80px;
+        height: 80px;
+        background: radial-gradient(circle, rgba(0, 245, 255, 0.2) 0%, transparent 70%);
+      }
+
+      /* Section 3: Data Stream */
+      .data-section {
+        position: absolute;
+        top: 50%;
+        left: 80px;
+        transform: translateY(-50%);
+        opacity: 0;
+      }
+
+      .data-label {
+        font-family: "Orbitron", monospace;
+        font-size: 14px;
+        font-weight: 700;
+        color: #BD00FF;
+        letter-spacing: 4px;
         margin-bottom: 20px;
       }
 
-      .scene5-title .accent {
-        color: var(--accent);
-        font-style: italic;
+      .data-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+        margin-bottom: 48px;
       }
 
-      .scene5-sub {
-        font-size: 20px;
-        font-weight: 300;
-        color: var(--ink-soft);
+      .data-card {
         text-align: center;
-        letter-spacing: 2px;
-        margin-bottom: 56px;
+        padding: 32px 24px;
+        background: rgba(189, 0, 255, 0.05);
+        border: 1px solid rgba(189, 0, 255, 0.3);
+        border-radius: 4px;
       }
 
-      .scene5-cta {
-        display: inline-flex;
-        align-items: center;
-        gap: 20px;
-        padding: 20px 0;
-        border-top: 1px solid var(--ink);
-        border-bottom: 1px solid var(--ink);
-        padding: 20px 60px;
+      .data-value {
+        font-family: "Orbitron", monospace;
+        font-size: 56px;
+        font-weight: 900;
+        color: #00F5FF;
+        text-shadow: 0 0 20px rgba(0, 245, 255, 0.6);
+        line-height: 1;
+        margin-bottom: 8px;
       }
 
-      .scene5-cta-text {
-        font-family: "Noto Serif SC", serif;
+      .data-unit {
+        font-size: 24px;
+        color: #BD00FF;
+      }
+
+      .data-label-text {
+        font-family: "Microsoft YaHei", sans-serif;
+        font-size: 16px;
+        font-weight: 300;
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .data-statement {
+        font-family: "Microsoft YaHei", sans-serif;
         font-size: 22px;
-        font-weight: 500;
-        letter-spacing: 4px;
-        color: var(--ink);
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.8);
+        line-height: 1.8;
+        max-width: 700px;
       }
 
-      .scene5-cta-arrow {
-        font-size: 20px;
-        color: var(--ink);
-        transition: transform 0.3s;
-      }
-
-      .scene5-meta {
-        position: absolute;
-        bottom: 160px;
-        display: flex;
-        gap: 16px;
-        align-items: center;
-        color: var(--ink-muted);
-        font-size: 13px;
-        letter-spacing: 3px;
-      }
-
-      .scene5-meta-dot {
-        width: 4px;
-        height: 4px;
-        background: var(--ink-muted);
-        border-radius: 50%;
-      }
-
-      /* Progress */
-      .progress-line {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        height: 2px;
-        background: var(--ink);
-      }
-
-      /* Scene number indicator */
-      .scene-number {
-        position: absolute;
-        top: 60px;
-        right: 80px;
-        font-family: "Noto Serif SC", serif;
-        font-size: 14px;
-        letter-spacing: 2px;
-        color: var(--ink-muted);
-      }
-
-      .scene-number .current {
-        color: var(--ink);
+      .data-highlight {
+        color: #00FF88;
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
         font-weight: 700;
       }
 
-      .scene-number .sep {
-        margin: 0 8px;
-        color: var(--ink-faint);
+      /* Section 4: Code Section */
+      .code-section {
+        position: absolute;
+        top: 50%;
+        left: 80px;
+        transform: translateY(-50%);
+        opacity: 0;
       }
+
+      .code-window {
+        background: rgba(10, 10, 20, 0.9);
+        border: 1px solid rgba(0, 245, 255, 0.3);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 0 40px rgba(0, 245, 255, 0.2);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 24px;
+        background: rgba(0, 245, 255, 0.1);
+        border-bottom: 1px solid rgba(0, 245, 255, 0.2);
+      }
+
+      .code-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+
+      .code-dot.red { background: #ff5f57; }
+      .code-dot.yellow { background: #febc2e; }
+      .code-dot.green { background: #28c840; }
+
+      .code-title {
+        font-family: "Orbitron", monospace;
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-left: 12px;
+      }
+
+      .code-body {
+        padding: 32px 40px;
+        font-family: 'Courier New', monospace;
+        font-size: 22px;
+        line-height: 2;
+      }
+
+      .code-line {
+        white-space: pre;
+      }
+
+      .code-keyword { color: #BD00FF; font-weight: 700; }
+      .code-function { color: #00F5FF; }
+      .code-string { color: #00FF88; }
+      .code-comment { color: rgba(255, 255, 255, 0.3); }
+
+      .code-cursor {
+        display: inline-block;
+        width: 2px;
+        height: 24px;
+        background: #00F5FF;
+        animation: blink 1s step-end infinite;
+        vertical-align: middle;
+      }
+
+      @keyframes blink {
+        0%, 50% { opacity: 1; }
+        51%, 100% { opacity: 0; }
+      }
+
+      .code-description {
+        margin-top: 32px;
+        font-family: "Microsoft YaHei", sans-serif;
+        font-size: 20px;
+        color: rgba(255, 255, 255, 0.7);
+        line-height: 1.8;
+      }
+
+      /* Section 5: Climax */
+      .climax-section {
+        text-align: center;
+        width: 100%;
+        opacity: 0;
+      }
+
+      .climax-label {
+        font-family: "Orbitron", monospace;
+        font-size: 14px;
+        font-weight: 700;
+        color: #BD00FF;
+        letter-spacing: 6px;
+        margin-bottom: 32px;
+      }
+
+      .climax-title {
+        font-family: "Orbitron", "Microsoft YaHei", sans-serif;
+        font-size: 120px;
+        font-weight: 900;
+        line-height: 0.9;
+        letter-spacing: -4px;
+      }
+
+      .climax-title .line1 {
+        color: #00F5FF;
+        text-shadow: 
+          0 0 40px rgba(0, 245, 255, 0.8),
+          0 0 80px rgba(0, 245, 255, 0.4);
+      }
+
+      .climax-title .line2 {
+        color: #BD00FF;
+        text-shadow: 
+          0 0 40px rgba(189, 0, 255, 0.8),
+          0 0 80px rgba(189, 0, 255, 0.4);
+        margin-top: 16px;
+      }
+
+      .climax-divider {
+        width: 200px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #00F5FF, #BD00FF, transparent);
+        margin: 40px auto;
+        box-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
+      }
+
+      /* ============================================
+         Subtitle - Tech Style
+         ============================================ */
+      .subtitle-bar {
+        position: absolute;
+        bottom: 120px;
+        left: 80px;
+        right: 500px;
+        z-index: 40;
+        opacity: 0;
+      }
+
+      .subtitle-prefix {
+        font-family: "Orbitron", monospace;
+        font-size: 12px;
+        color: #00F5FF;
+        letter-spacing: 2px;
+        margin-bottom: 8px;
+      }
+
+      .subtitle-text {
+        font-family: "Microsoft YaHei", sans-serif;
+        font-size: 32px;
+        font-weight: 400;
+        color: #ffffff;
+        line-height: 1.5;
+        padding: 16px 24px;
+        background: rgba(0, 245, 255, 0.05);
+        border-left: 3px solid #00F5FF;
+      }
+
+      .kw-highlight {
+        color: #00FF88;
+        font-weight: 700;
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+      }
+
+      /* ============================================
+         Footer - Tech Info
+         ============================================ */
+      .tech-footer {
+        position: absolute;
+        bottom: 80px;
+        left: 80px;
+        right: 80px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 40;
+      }
+
+      .footer-brand {
+        font-family: "Orbitron", monospace;
+        font-size: 16px;
+        font-weight: 700;
+        color: #00F5FF;
+        letter-spacing: 2px;
+      }
+
+      .footer-stats {
+        display: flex;
+        gap: 40px;
+      }
+
+      .stat-item {
+        text-align: center;
+      }
+
+      .stat-value {
+        font-family: "Orbitron", monospace;
+        font-size: 20px;
+        font-weight: 700;
+        color: #BD00FF;
+        text-shadow: 0 0 10px rgba(189, 0, 255, 0.5);
+      }
+
+      .stat-label {
+        font-family: "Orbitron", monospace;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.5);
+        letter-spacing: 1px;
+      }
+
+      /* ============================================
+         Progress Bar - Tech
+         ============================================ */
+      .progress-container {
+        position: absolute;
+        bottom: 60px;
+        left: 80px;
+        right: 80px;
+        z-index: 40;
+      }
+
+      .progress-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .progress-label {
+        font-family: "Orbitron", monospace;
+        font-size: 11px;
+        color: rgba(0, 245, 255, 0.6);
+        letter-spacing: 1px;
+      }
+
+      .progress-bar {
+        height: 4px;
+        background: rgba(0, 245, 255, 0.1);
+        border-radius: 2px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #00F5FF 0%, #BD00FF 100%);
+        border-radius: 2px;
+        width: 0%;
+        box-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
+      }
+
+      /* ============================================
+         End Screen
+         ============================================ */
+      .end-screen {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at center, rgba(0, 245, 255, 0.1) 0%, rgba(10, 10, 15, 0.95) 70%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        opacity: 0;
+      }
+
+      .end-logo {
+        width: 120px;
+        height: 120px;
+        position: relative;
+        margin-bottom: 40px;
+        opacity: 0;
+      }
+
+      .end-logo::before,
+      .end-logo::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        background: #00F5FF;
+        transform: translate(-50%, -50%);
+      }
+
+      .end-logo::before {
+        width: 100%;
+        height: 3px;
+        box-shadow: 0 0 20px #00F5FF;
+      }
+
+      .end-logo::after {
+        width: 3px;
+        height: 100%;
+        box-shadow: 0 0 20px #00F5FF;
+      }
+
+      .end-logo-circle {
+        position: absolute;
+        inset: 15px;
+        border: 3px solid #BD00FF;
+        border-radius: 50%;
+        box-shadow: 0 0 30px rgba(189, 0, 255, 0.6);
+      }
+
+      .end-thanks {
+        font-family: "Orbitron", monospace;
+        font-size: 20px;
+        font-weight: 700;
+        color: #BD00FF;
+        letter-spacing: 8px;
+        margin-bottom: 24px;
+        opacity: 0;
+      }
+
+      .end-title {
+        font-family: "Orbitron", "Microsoft YaHei", sans-serif;
+        font-size: 80px;
+        font-weight: 900;
+        color: #00F5FF;
+        text-shadow: 0 0 40px rgba(0, 245, 255, 0.8);
+        letter-spacing: 16px;
+        opacity: 0;
+      }
+
+      .end-line {
+        width: 150px;
+        height: 2px;
+        background: linear-gradient(90deg, #00F5FF, #BD00FF);
+        margin: 40px auto;
+        box-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
+        opacity: 0;
+      }
+
+      .end-subtitle {
+        font-family: "Orbitron", monospace;
+        font-size: 18px;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 6px;
+        opacity: 0;
+      }
+
     </style>
   </head>
   <body>
-    <div data-hf-id="hf-root" id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080">
+    <div data-hf-id="hf-root" id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080">
 
       <!-- Background -->
-      <div data-hf-id="hf-bg" class="scene clip" data-start="0" data-duration="20" data-track-index="0" id="bgLayer">
-        <div data-hf-id="hf-bg1" class="bg-layer"></div>
-        <div data-hf-id="hf-bg2" class="bg-noise"></div>
-        <div data-hf-id="hf-bg3" class="corner-mark corner-mark-tl"></div>
-        <div data-hf-id="hf-bg4" class="corner-mark corner-mark-tr"></div>
-        <div data-hf-id="hf-bg5" class="corner-mark corner-mark-bl"></div>
-        <div data-hf-id="hf-bg6" class="corner-mark corner-mark-br"></div>
-        <div data-hf-id="hf-bg7" class="top-bar">HYPERFRAMES · MINIMAL</div>
-        <div data-hf-id="hf-bg8" class="bottom-bar">
-          <div class="bottom-bar-line"></div>
-          <div class="bottom-bar-text">2025</div>
-          <div class="bottom-bar-line"></div>
-        </div>
-        <div data-hf-id="hf-bg9" class="scene-number" id="sceneNumber">
-          <span class="current" id="sceneNumCur">01</span>
-          <span class="sep">/</span>
-          <span>05</span>
+      <div class="bg-tech"></div>
+      <div class="bg-grid"></div>
+      <div class="bg-scanline"></div>
+
+      <!-- Particle Canvas -->
+      <canvas id="particleCanvas"></canvas>
+
+      <!-- HUD Corner Decorations -->
+      <div class="hud-corner tl"></div>
+      <div class="hud-corner tr"></div>
+      <div class="hud-corner bl"></div>
+      <div class="hud-corner br"></div>
+      <div class="hud-line top"></div>
+      <div class="hud-line bottom"></div>
+
+      <!-- PiP Video -->
+      <div data-hf-id="hf-video" class="scene clip" data-start="0" data-duration="30" data-track-index="0">
+        <div class="video-pip" id="videoPip">
+          <div class="pip-label">● LIVE</div>
+          <div class="pip-status">
+            <div class="status-dot"></div>
+            <div class="status-text">ONLINE</div>
+          </div>
+          <video id="sourceVideo" src="./assets/source_video_fixed.mp4" autoplay loop playsinline></video>
+          <div class="pip-scanline"></div>
         </div>
       </div>
 
-      <!-- Scene 1: Title Intro (0-4s) -->
-      <div data-hf-id="hf-s1" class="scene clip" data-start="0" data-duration="4" data-track-index="2" id="scene1">
-        <div data-hf-id="hf-s1c" class="scene-content" id="scene1Content">
-          <div data-hf-id="hf-s1w" class="scene1-wrap">
-            <div data-hf-id="hf-s1e" class="scene1-eyebrow">口播视频 · 动画革命</div>
-            <div data-hf-id="hf-s1l" class="scene1-line"></div>
-            <div data-hf-id="hf-s1t" class="scene1-title">
-              <span data-hf-id="hf-s1w1" class="word">还在为</span>
-              <span data-hf-id="hf-s1w2" class="word"><span class="accent-word">口播视频</span></span>
-              <span data-hf-id="hf-s1w3" class="word">的动画头疼？</span>
+      <!-- Main Content -->
+      <div data-hf-id="hf-content" class="scene clip" data-start="0" data-duration="30" data-track-index="1">
+        
+        <!-- Tech Header -->
+        <div class="tech-header" id="techHeader">
+          <div class="tech-logo">
+            <div class="tech-logo-circle"></div>
+          </div>
+          <div>
+            <div class="tech-brand">TZFILM · TECH</div>
+            <div class="tech-subtitle">SYSTEM ANALYSIS // ACTIVE</div>
+          </div>
+        </div>
+
+        <!-- Section 1: Intro (0-5s) -->
+        <div class="main-content" id="introSection">
+          <div class="intro-title-label">// EPISODE_01 // AI_REVOLUTION</div>
+          <h1 class="intro-main-title">
+            <span class="title-cyan">AI</span><br>
+            <span class="title-purple">革命浪潮</span>
+          </h1>
+          <p class="intro-subtitle">人工智能正在重新定义我们的工作与生活方式</p>
+          
+          <div class="intro-deco">
+            <div class="deco-bar"></div>
+            <div class="deco-text">POWERED_BY_ARTIFICIAL_INTELLIGENCE</div>
+          </div>
+        </div>
+
+        <!-- Section 2: Key Points (5-12s) -->
+        <div class="main-content" id="keySection" style="display: none;">
+          <div class="key-section-title">// CORE_POINTS / 核心观点</div>
+          <h1 class="key-section-main">AI正在<br>改变一切</h1>
+          
+          <div class="key-cards">
+            <div class="key-card" id="card1">
+              <div class="card-icon">01</div>
+              <div class="card-info">
+                <div class="card-title">智能编程</div>
+                <div class="card-desc">AI辅助代码生成，效率提升10倍</div>
+              </div>
+              <div class="card-glow"></div>
             </div>
-            <div data-hf-id="hf-s1s" class="scene1-sub">传统方式费时费力，效果还不理想</div>
-            <div data-hf-id="hf-s1m" class="scene1-meta">
-              <div class="scene1-meta-item">HYPERFRAMES</div>
-              <div class="scene1-meta-divider"></div>
-              <div class="scene1-meta-item">GSAP</div>
-              <div class="scene1-meta-divider"></div>
-              <div class="scene1-meta-item">LOTTIE</div>
+            
+            <div class="key-card" id="card2">
+              <div class="card-icon">02</div>
+              <div class="card-info">
+                <div class="card-title">创意加速</div>
+                <div class="card-desc">从文案到视频，一键生成专业内容</div>
+              </div>
+              <div class="card-glow"></div>
+            </div>
+            
+            <div class="key-card" id="card3">
+              <div class="card-icon">03</div>
+              <div class="card-info">
+                <div class="card-title">决策升级</div>
+                <div class="card-desc">数据驱动的AI洞察，助你做出更好选择</div>
+              </div>
+              <div class="card-glow"></div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Scene 2: Pain Points (4-8s) -->
-      <div data-hf-id="hf-s2" class="scene clip" data-start="4" data-duration="4" data-track-index="2" id="scene2">
-        <div data-hf-id="hf-s2c" class="scene-content" id="scene2Content">
-          <div data-hf-id="hf-s2w" class="scene2-wrap">
-            <div data-hf-id="hf-s2lb" class="scene2-label">痛点分析</div>
-            <div data-hf-id="hf-s2t" class="scene2-title">传统方式的 <span style="color: var(--ink-muted)">四大困境</span></div>
-            <div data-hf-id="hf-s2cmp" class="scene2-comparison">
-              <div data-hf-id="hf-s2bad" class="scene2-col scene2-col-bad">
-                <div data-hf-id="hf-s2badh" class="scene2-col-header"><span class="cross">—</span>传统制作</div>
-                <div data-hf-id="hf-s2badl" class="scene2-col-line"></div>
-                <ul data-hf-id="hf-s2badlist" class="scene2-list">
-                  <li>手工剪辑，耗时数小时</li>
-                  <li>动画效果有限，难以定制</li>
-                  <li>修改成本高，迭代缓慢</li>
-                </ul>
-              </div>
-              <div data-hf-id="hf-s2good" class="scene2-col scene2-col-good">
-                <div data-hf-id="hf-s2goodh" class="scene2-col-header"><span class="check">+</span>AI 工作流</div>
-                <div data-hf-id="hf-s2goodl" class="scene2-col-line"></div>
-                <ul data-hf-id="hf-s2goodlist" class="scene2-list">
-                  <li>代码驱动，分钟级产出</li>
-                  <li>GSAP + Lottie 无限创意</li>
-                  <li>一键修改，即时预览</li>
-                </ul>
-              </div>
+        <!-- Section 3: Data Showcase (12-19s) -->
+        <div class="data-section" id="dataSection" style="display: none;">
+          <div class="data-label">// STATISTICS / 数据洞察</div>
+          
+          <div class="data-grid">
+            <div class="data-card">
+              <div class="data-value">45<span class="data-unit">%</span></div>
+              <div class="data-label-text">效率提升</div>
             </div>
-            <div data-hf-id="hf-s2st" class="scene2-stats">
-              <div data-hf-id="hf-s2stat1" class="scene2-stat">
-                <div class="scene2-stat-value">8h+</div>
-                <div class="scene2-stat-label">传统制作耗时</div>
-              </div>
-              <div data-hf-id="hf-s2stat2" class="scene2-stat">
-                <div class="scene2-stat-value accent">3min</div>
-                <div class="scene2-stat-label">AI 工作流耗时</div>
-              </div>
-              <div data-hf-id="hf-s2stat3" class="scene2-stat">
-                <div class="scene2-stat-value accent">300%</div>
-                <div class="scene2-stat-label">效率提升</div>
-              </div>
+            <div class="data-card">
+              <div class="data-value">3<span class="data-unit">x</span></div>
+              <div class="data-label-text">产出增长</div>
+            </div>
+            <div class="data-card">
+              <div class="data-value">90<span class="data-unit">%</span></div>
+              <div class="data-label-text">准确率</div>
+            </div>
+          </div>
+          
+          <p class="data-statement">
+            <span class="data-highlight">AI不是未来</span>，它就是现在。<br>
+            每一个拥抱智能的人，都在创造新的可能。
+          </p>
+        </div>
+
+        <!-- Section 4: Code Demo (19-24s) -->
+        <div class="code-section" id="codeSection" style="display: none;">
+          <div class="code-window">
+            <div class="code-header">
+              <div class="code-dot red"></div>
+              <div class="code-dot yellow"></div>
+              <div class="code-dot green"></div>
+              <div class="code-title">ai_assistant.py</div>
+            </div>
+            <div class="code-body">
+              <div class="code-line"><span class="code-comment">// 你的AI助手</span></div>
+              <div class="code-line"><span class="code-keyword">class</span> <span class="code-function">AIAssistant</span>:</div>
+              <div class="code-line">    <span class="code-keyword">def</span> <span class="code-function">create</span>(self, <span class="code-keyword">input</span>):</div>
+              <div class="code-line">        result = <span class="code-function">ai</span>.<span class="code-function">process</span>(<span class="code-keyword">input</span>)</div>
+              <div class="code-line">        <span class="code-keyword">return</span> result<span class="code-cursor"></span></div>
+            </div>
+          </div>
+          
+          <p class="code-description">
+            几行代码，就能实现强大的AI功能。<br>
+            这就是<span style="color: #00F5FF;">智能编程</span>的力量。
+          </p>
+        </div>
+
+        <!-- Section 5: Climax (24-28s) -->
+        <div class="main-content climax-section" id="climaxSection" style="display: none;">
+          <div class="climax-label">// FINAL_MESSAGE</div>
+          <h1 class="climax-title">
+            <div class="line1">拥抱AI</div>
+            <div class="line2">驾驭未来</div>
+          </h1>
+          <div class="climax-divider"></div>
+        </div>
+
+        <!-- Subtitle -->
+        <div class="subtitle-bar" id="subtitleBar">
+          <div class="subtitle-prefix">> TRANSLATION:</div>
+          <div class="subtitle-text" id="subtitleText">系统启动中...</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="tech-footer">
+          <div class="footer-brand">TZFILM · 2026</div>
+          <div class="footer-stats">
+            <div class="stat-item">
+              <div class="stat-value">4K</div>
+              <div class="stat-label">RESOLUTION</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">30FPS</div>
+              <div class="stat-label">FRAME_RATE</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">AI</div>
+              <div class="stat-label">POWERED</div>
             </div>
           </div>
         </div>
+
+        <!-- Progress -->
+        <div class="progress-container">
+          <div class="progress-labels">
+            <div class="progress-label">00:00</div>
+            <div class="progress-label">REC ●</div>
+            <div class="progress-label">00:30</div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
       </div>
 
-      <!-- Scene 3: Solution (8-14s) -->
-      <div data-hf-id="hf-s3" class="scene clip" data-start="8" data-duration="6" data-track-index="2" id="scene3">
-        <div data-hf-id="hf-s3c" class="scene-content" id="scene3Content">
-          <div data-hf-id="hf-s3w" class="scene3-wrap">
-            <div data-hf-id="hf-s3lb" class="scene3-label">核心能力</div>
-            <div data-hf-id="hf-s3t" class="scene3-title">
-              <span class="accent">AI 动画工作流</span><br>让创作效率提升 300%
-            </div>
-            <div data-hf-id="hf-s3s" class="scene3-sub">三大核心能力，重新定义视频创作体验</div>
-            <div data-hf-id="hf-s3g" class="scene3-grid">
-              <div data-hf-id="hf-s3f1" class="scene3-feature">
-                <div class="scene3-feature-num">01</div>
-                <h3>实时预览</h3>
-                <p>所见即所得的开发体验，秒级渲染反馈</p>
-              </div>
-              <div data-hf-id="hf-s3f2" class="scene3-feature">
-                <div class="scene3-feature-num">02</div>
-                <h3>无限创意</h3>
-                <p>GSAP + Lottie + CSS 动画，一切皆有可能</p>
-              </div>
-              <div data-hf-id="hf-s3f3" class="scene3-feature">
-                <div class="scene3-feature-num">03</div>
-                <h3>精准控制</h3>
-                <p>时间轴驱动每一帧，确定性输出零偏差</p>
-              </div>
-              <div data-hf-id="hf-s3f4" class="scene3-feature">
-                <div class="scene3-feature-num">04</div>
-                <h3>高清输出</h3>
-                <p>1080p 专业级画质，支持多平台发布</p>
-              </div>
-            </div>
+      <!-- End Screen -->
+      <div data-hf-id="hf-end" class="scene clip" data-start="28" data-duration="2" data-track-index="2">
+        <div class="end-screen" id="endScreen">
+          <div class="end-logo" id="endLogo">
+            <div class="end-logo-circle"></div>
           </div>
+          <div class="end-thanks">TRANSMISSION_COMPLETE</div>
+          <div class="end-title">感谢观看</div>
+          <div class="end-line"></div>
+          <div class="end-subtitle">TZFILM · AI · 2026</div>
         </div>
       </div>
 
-      <!-- Scene 4: Statement (14-17s) -->
-      <div data-hf-id="hf-s4" class="scene clip" data-start="14" data-duration="3" data-track-index="2" id="scene4">
-        <div data-hf-id="hf-s4c" class="scene-content" id="scene4Content">
-          <div data-hf-id="hf-s4w" class="scene4-wrap">
-            <div data-hf-id="hf-s4m" class="scene4-mark">—</div>
-            <div data-hf-id="hf-s4t" class="scene4-text">
-              <span data-hf-id="hf-s4w1" class="word">代码驱动</span>
-              <span data-hf-id="hf-s4d" class="divider" style="background: var(--ink);"></span>
-              <span data-hf-id="hf-s4w2" class="word accent">创意无限</span>
-            </div>
-            <div data-hf-id="hf-s4l" class="scene4-line"></div>
-            <div data-hf-id="hf-s4s" class="scene4-sub">确定性渲染 · 一次生成 · 完美输出</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Scene 5: Outro CTA (17-20s) -->
-      <div data-hf-id="hf-s5" class="scene clip" data-start="17" data-duration="3" data-track-index="2" id="scene5">
-        <div data-hf-id="hf-s5c" class="scene-content" id="scene5Content">
-          <div data-hf-id="hf-s5w" class="scene5-wrap">
-            <div data-hf-id="hf-s5lb" class="scene5-label">开始创作</div>
-            <div data-hf-id="hf-s5lt" class="scene5-line-top"></div>
-            <div data-hf-id="hf-s5t" class="scene5-title">
-              现在就开始你的<br><span class="accent">创作之旅</span>
-            </div>
-            <div data-hf-id="hf-s5s" class="scene5-sub">用代码讲述你的故事，让每一个画面都精彩</div>
-            <div data-hf-id="hf-s5cta" class="scene5-cta">
-              <span class="scene5-cta-text">立即体验</span>
-              <span class="scene5-cta-arrow">→</span>
-            </div>
-            <div data-hf-id="hf-s5m" class="scene5-meta">
-              <span>HYPERFRAMES</span>
-              <span class="scene5-meta-dot"></span>
-              <span>2025</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Progress -->
-      <div data-hf-id="hf-pbar" class="progress-line" id="progressBar" style="width: 0%"></div>
     </div>
 
     <script>
+      // ============================================
+      // Particle System
+      // ============================================
+      const canvas = document.getElementById('particleCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = 1920;
+      canvas.height = 1080;
+
+      const particles = [];
+      const particleCount = 80;
+
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          size: Math.random() * 2 + 0.5,
+          color: Math.random() > 0.5 ? 'rgba(0, 245, 255,' : 'rgba(189, 0, 255,'
+        });
+      }
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        particles.forEach((p, i) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          
+          if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+          
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.color + '0.6)';
+          ctx.fill();
+          
+          // Draw connections
+          particles.forEach((p2, j) => {
+            if (i > j) {
+              const dx = p.x - p2.x;
+              const dy = p.y - p2.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 150) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = `rgba(0, 245, 255, ${0.15 * (1 - dist / 150)})`;
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+              }
+            }
+          });
+        });
+        
+        requestAnimationFrame(animateParticles);
+      }
+      animateParticles();
+
+      // ============================================
+      // GSAP Timeline
+      // ============================================
       window.__timelines = window.__timelines || {};
 
       const tl = gsap.timeline({ paused: true });
 
-      // ============================================
-      // Scene 1: Title Intro (0-4s)
-      // ============================================
-      tl.from(".scene1-eyebrow",
-        { opacity: 0, y: 10, duration: 0.6, ease: "power2.out" }, 0.2);
+      // Elements
+      const videoPip = document.getElementById("videoPip");
+      const techHeader = document.getElementById("techHeader");
+      const introSection = document.getElementById("introSection");
+      const keySection = document.getElementById("keySection");
+      const dataSection = document.getElementById("dataSection");
+      const codeSection = document.getElementById("codeSection");
+      const climaxSection = document.getElementById("climaxSection");
+      const subtitleBar = document.getElementById("subtitleBar");
+      const subtitleText = document.getElementById("subtitleText");
+      const progressFill = document.getElementById("progressFill");
 
-      tl.from(".scene1-line",
-        { scaleX: 0, transformOrigin: "center", duration: 0.5, ease: "power2.out" }, 0.5);
+      // Subtitle data
+      const subtitles = [
+        { start: 0.5, end: 6.0, text: "大家好，今天我们来聊聊AI正在如何改变世界。", keywords: ["AI"] },
+        { start: 6.5, end: 13.0, text: "智能编程、创意加速、决策升级，AI正在重塑每一个行业。", keywords: ["智能编程", "创意加速", "决策升级"] },
+        { start: 13.5, end: 19.0, text: "数据显示，拥抱AI的企业效率提升45%，产出增长3倍。", keywords: ["效率提升", "产出增长"] },
+        { start: 19.5, end: 25.0, text: "几行代码，就能实现强大的AI功能，这就是智能编程的力量。", keywords: ["智能编程"] },
+        { start: 25.5, end: 28.0, text: "拥抱AI，驾驭未来。感谢观看。", keywords: ["AI", "未来"] }
+      ];
 
-      tl.from(".scene1-title .word",
-        { opacity: 0, y: 30, duration: 0.8, ease: "power3.out", stagger: 0.15 }, 0.8);
-
-      tl.from(".scene1-sub",
-        { opacity: 0, y: 15, duration: 0.6, ease: "power2.out" }, 1.8);
-
-      tl.from(".scene1-meta",
-        { opacity: 0, duration: 0.5, ease: "power2.out" }, 2.2);
-
-      // ============================================
-      // Scene 2: Pain Points (4-8s)
-      // ============================================
-      tl.from("#scene2Content",
-        { opacity: 0, duration: 0.01 }, 3.95);
-
-      tl.to("#scene1Content", { opacity: 0, duration: 0.4, ease: "power2.in" }, 3.4);
-      tl.set("#scene1Content", { visibility: "hidden" }, 3.8);
-
-      tl.from(".scene2-label",
-        { opacity: 0, duration: 0.5, ease: "power2.out" }, 4.1);
-
-      tl.from(".scene2-title",
-        { opacity: 0, y: 20, duration: 0.6, ease: "power3.out" }, 4.3);
-
-      tl.from(".scene2-col",
-        { opacity: 0, x: -20, duration: 0.6, ease: "power2.out", stagger: 0.2 }, 4.8);
-
-      tl.from(".scene2-col-line",
-        { scaleX: 0, transformOrigin: "left", duration: 0.4, ease: "power2.out", stagger: 0.1 }, 5.0);
-
-      tl.from(".scene2-list li",
-        { opacity: 0, x: -10, duration: 0.4, ease: "power2.out", stagger: 0.08 }, 5.3);
-
-      tl.from(".scene2-stat",
-        { opacity: 0, y: 15, duration: 0.5, ease: "power2.out", stagger: 0.12 }, 6.2);
-
-      // ============================================
-      // Scene 3: Solution (8-14s)
-      // ============================================
-      tl.from("#scene3Content",
-        { opacity: 0, duration: 0.01 }, 7.95);
-
-      tl.to("#scene2Content", { opacity: 0, duration: 0.4, ease: "power2.in" }, 7.6);
-      tl.set("#scene2Content", { visibility: "hidden" }, 8.0);
-
-      tl.from(".scene3-label",
-        { opacity: 0, duration: 0.4, ease: "power2.out" }, 8.1);
-
-      tl.from(".scene3-title",
-        { opacity: 0, y: 25, duration: 0.7, ease: "power3.out" }, 8.4);
-
-      tl.from(".scene3-sub",
-        { opacity: 0, y: 10, duration: 0.5, ease: "power2.out" }, 9.2);
-
-      tl.from(".scene3-feature",
-        { opacity: 0, y: 20, duration: 0.5, ease: "power2.out", stagger: 0.12 }, 9.8);
-
-      tl.from(".scene3-feature-num",
-        { opacity: 0, duration: 0.3, ease: "power2.out", stagger: 0.12 }, 10.0);
-
-      // ============================================
-      // Scene 4: Statement (14-17s)
-      // ============================================
-      tl.from("#scene4Content",
-        { opacity: 0, duration: 0.01 }, 13.95);
-
-      tl.to("#scene3Content", { opacity: 0, duration: 0.4, ease: "power2.in" }, 13.6);
-      tl.set("#scene3Content", { visibility: "hidden" }, 14.0);
-
-      tl.from(".scene4-mark",
-        { opacity: 0, scaleX: 0, transformOrigin: "center", duration: 0.5, ease: "power2.out" }, 14.1);
-
-      tl.from(".scene4-text .word",
-        { opacity: 0, y: 40, duration: 0.7, ease: "power4.out", stagger: 0.2 }, 14.4);
-
-      tl.from(".scene4-text .divider",
-        { scaleY: 0, transformOrigin: "center", duration: 0.5, ease: "power2.out" }, 14.8);
-
-      tl.from(".scene4-line",
-        { scaleY: 0, transformOrigin: "top", duration: 0.5, ease: "power2.out" }, 15.8);
-
-      tl.from(".scene4-sub",
-        { opacity: 0, y: 10, duration: 0.5, ease: "power2.out" }, 16.2);
-
-      // ============================================
-      // Scene 5: Outro CTA (17-20s)
-      // ============================================
-      tl.from("#scene5Content",
-        { opacity: 0, duration: 0.01 }, 16.95);
-
-      tl.to("#scene4Content", { opacity: 0, duration: 0.4, ease: "power2.in" }, 16.6);
-      tl.set("#scene4Content", { visibility: "hidden" }, 17.0);
-
-      tl.from(".scene5-label",
-        { opacity: 0, duration: 0.5, ease: "power2.out" }, 17.1);
-
-      tl.from(".scene5-line-top",
-        { scaleY: 0, transformOrigin: "top", duration: 0.5, ease: "power2.out" }, 17.3);
-
-      tl.from(".scene5-title",
-        { opacity: 0, y: 25, duration: 0.7, ease: "power3.out" }, 17.6);
-
-      tl.from(".scene5-sub",
-        { opacity: 0, y: 10, duration: 0.5, ease: "power2.out" }, 18.4);
-
-      tl.from(".scene5-cta",
-        { opacity: 0, scale: 0.95, duration: 0.6, ease: "back.out(1.5)" }, 18.8);
-
-      tl.from(".scene5-meta",
-        { opacity: 0, duration: 0.5, ease: "power2.out" }, 19.4);
-
-      tl.to(".scene5-cta-arrow",
-        { x: 8, duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: 1 }, 19.2);
-
-      // ============================================
-      // Persistent Animations
-      // ============================================
-      tl.to("#progressBar",
-        { width: "100%", duration: 20, ease: "none" }, 0);
-
-      // Scene number updates
-      tl.to("#sceneNumber .current",
-        { onUpdate: function() {} }, 0);
-
-      window.__timelines["main"] = tl;
-
-      // Seeded particles for subtle ambient texture
-      function mulberry32(a) {
-        return function() {
-          a |= 0; a = a + 0x6D2B79F5 | 0;
-          var t = Math.imul(a ^ a >>> 15, 1 | a);
-          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      // Helper
+      function showSection(sectionId) {
+        [introSection, keySection, dataSection, codeSection, climaxSection].forEach(s => {
+          s.style.display = 'none';
+          s.style.opacity = '1';
+        });
+        if (sectionId) {
+          sectionId.style.display = 'flex';
         }
       }
+
+      // ============================================
+      // Intro (0-5s)
+      // ============================================
+      tl.fromTo(videoPip,
+        { opacity: 0, scale: 0.8, rotationY: -10 },
+        { opacity: 1, scale: 1, rotationY: 0, duration: 0.8, ease: "back.out(1.2)" }, 0.2);
+
+      tl.fromTo(techHeader,
+        { opacity: 0, y: -30 },
+        { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.4);
+
+      tl.fromTo("#introSection .intro-title-label",
+        { opacity: 0, x: -20 },
+        { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 0.7);
+
+      tl.fromTo("#introSection .intro-main-title .title-cyan",
+        { opacity: 0, y: 50, scale: 0.8 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "back.out(1.2)" }, 0.9);
+
+      tl.fromTo("#introSection .intro-main-title .title-purple",
+        { opacity: 0, y: 50, scale: 0.8 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "back.out(1.2)" }, 1.2);
+
+      tl.fromTo("#introSection .intro-subtitle",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.6);
+
+      tl.fromTo(".intro-deco",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.5 }, 2.0);
+
+      tl.fromTo(subtitleBar,
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.0);
+
+      // ============================================
+      // Key Points (5-12s)
+      // ============================================
+      tl.call(() => showSection(keySection), [], 5.0);
+
+      tl.fromTo("#keySection .key-section-title",
+        { opacity: 0, x: -20 },
+        { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 5.2);
+
+      tl.fromTo("#keySection .key-section-main",
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, 5.5);
+
+      tl.fromTo("#card1",
+        { opacity: 0, x: -60 },
+        { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 6.5);
+
+      tl.fromTo("#card2",
+        { opacity: 0, x: -60 },
+        { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 7.3);
+
+      tl.fromTo("#card3",
+        { opacity: 0, x: -60 },
+        { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 8.1);
+
+      // ============================================
+      // Data Section (12-19s)
+      // ============================================
+      tl.call(() => showSection(dataSection), [], 12.0);
+
+      tl.fromTo(".data-label",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.5 }, 12.2);
+
+      tl.fromTo(".data-card:nth-child(1)",
+        { opacity: 0, y: 30, scale: 0.9 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.2)" }, 12.5);
+
+      tl.fromTo(".data-card:nth-child(2)",
+        { opacity: 0, y: 30, scale: 0.9 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.2)" }, 13.0);
+
+      tl.fromTo(".data-card:nth-child(3)",
+        { opacity: 0, y: 30, scale: 0.9 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.2)" }, 13.5);
+
+      tl.fromTo(".data-statement",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 14.5);
+
+      // Pulse on data values
+      tl.to(".data-value", {
+        textShadow: "0 0 40px rgba(0, 245, 255, 1)",
+        duration: 0.5,
+        ease: "sine.inOut",
+        repeat: 2,
+        yoyo: true
+      }, 15.0);
+
+      // ============================================
+      // Code Section (19-24s)
+      // ============================================
+      tl.call(() => showSection(codeSection), [], 19.0);
+
+      tl.fromTo(".code-window",
+        { opacity: 0, y: 30, scale: 0.95 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.2)" }, 19.2);
+
+      tl.fromTo(".code-line",
+        { opacity: 0, x: -30 },
+        { opacity: 1, x: 0, duration: 0.3, stagger: 0.2, ease: "power2.out" }, 19.5);
+
+      tl.fromTo(".code-description",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 22.0);
+
+      // Cursor blink
+      tl.to(".code-cursor", {
+        opacity: 0,
+        duration: 0.5,
+        ease: "steps(1)",
+        repeat: 4,
+        yoyo: true
+      }, 20.0);
+
+      // ============================================
+      // Climax (24-28s)
+      // ============================================
+      tl.call(() => showSection(climaxSection), [], 24.0);
+
+      tl.fromTo(".climax-label",
+        { opacity: 0, scale: 0.8 },
+        { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.2)" }, 24.2);
+
+      tl.fromTo(".climax-title .line1",
+        { opacity: 0, y: 50, scale: 0.7 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "back.out(1.5)" }, 24.5);
+
+      tl.fromTo(".climax-title .line2",
+        { opacity: 0, y: 50, scale: 0.7 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "back.out(1.5)" }, 25.0);
+
+      tl.fromTo(".climax-divider",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.6, ease: "power2.out" }, 25.8);
+
+      // PiP enlarge for climax
+      tl.to(videoPip, {
+        scale: 1.15,
+        duration: 1.5,
+        ease: "power2.inOut"
+      }, 26.5);
+
+      tl.to(videoPip, {
+        scale: 1,
+        duration: 1.5,
+        ease: "power2.inOut"
+      }, 27.5);
+
+      // ============================================
+      // Subtitles
+      // ============================================
+      function renderSubtitle(subObj) {
+        let html = subObj.text;
+        subObj.keywords.forEach(kw => {
+          const regex = new RegExp(kw, 'g');
+          html = html.replace(regex, `<span class="kw-highlight">${kw}</span>`);
+        });
+        return html;
+      }
+
+      tl.call(() => { subtitleText.innerHTML = renderSubtitle(subtitles[0]); }, [], 0.5);
+      tl.call(() => { subtitleText.innerHTML = renderSubtitle(subtitles[1]); }, [], 6.5);
+      tl.call(() => { subtitleText.innerHTML = renderSubtitle(subtitles[2]); }, [], 13.5);
+      tl.call(() => { subtitleText.innerHTML = renderSubtitle(subtitles[3]); }, [], 19.5);
+      tl.call(() => { subtitleText.innerHTML = renderSubtitle(subtitles[4]); }, [], 25.5);
+
+      // ============================================
+      // Progress Bar
+      // ============================================
+      tl.to(progressFill, { width: "100%", duration: 30, ease: "none" }, 0);
+
+      // ============================================
+      // End Screen (28-30s)
+      // ============================================
+      tl.to("#endScreen", { opacity: 1, duration: 0.8, ease: "power2.out" }, 28.2);
+
+      tl.fromTo("#endLogo",
+        { opacity: 0, scale: 0.5, rotation: -90 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.8, ease: "back.out(1.5)" }, 28.5);
+
+      tl.fromTo(".end-thanks",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 29.0);
+
+      tl.fromTo(".end-title",
+        { opacity: 0, scale: 0.9, letterSpacing: "2px" },
+        { opacity: 1, scale: 1, letterSpacing: "16px", duration: 0.7, ease: "power2.out" }, 29.2);
+
+      tl.fromTo(".end-line",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.5, ease: "power2.out" }, 29.5);
+
+      tl.fromTo(".end-subtitle",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.5, ease: "power2.out" }, 29.7);
+
+      // Hide PiP at end
+      tl.to(videoPip, { opacity: 0, scale: 0.5, duration: 0.5 }, 29.5);
+
+      window.__timelines["main"] = tl;
     </script>
   </body>
 </html>

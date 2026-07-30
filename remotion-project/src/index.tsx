@@ -1,13 +1,13 @@
-import { Composition } from "remotion";
-import { VoiceoverComposition } from "./components/VoiceoverComposition";
+import { Composition, registerRoot } from "remotion";
+import { TechVoiceoverComposition } from "./components/TechVoiceoverComposition";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
-        id="Voiceover"
-        component={VoiceoverComposition}
-        durationInFrames={60 * 30}
+        id="TechVoiceover"
+        component={TechVoiceoverComposition}
+        durationInFrames={30 * 30}
         fps={30}
         width={1920}
         height={1080}
@@ -15,3 +15,5 @@ export const RemotionRoot: React.FC = () => {
     </>
   );
 };
+
+registerRoot(RemotionRoot);

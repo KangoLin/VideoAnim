@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "sources": {
+    "C0001": "E:/VideoAnim/kling_20260730_作品_固定镜头位置_表情自_2686_0.mp4"
+  },
+  "ranges": [
+    {
+      "source": "C0001",
+      "start": 0.00,
+      "end": 29.60,
+      "beat": "FULL",
+      "quote": "极简主义口播全段",
+      "reason": "视频内容完整，节奏紧凑"
+    }
+  ],
+  "grade": "eq=contrast=1.05:saturation=1.02:brightness=0.01,curves=master='0/0 0.25/0.24 0.75/0.76 1/1'",
+  "overlays": [
+    {
+      "file": "animations/slot_1/render.mov",
+      "start_in_output": 0.0,
+      "duration": 2.8
+    },
+    {
+      "file": "animations/slot_2/render.mov",
+      "start_in_output": 6.8,
+      "duration": 3.5
+    },
+    {
+      "file": "animations/slot_3/render.mov",
+      "start_in_output": 12.1,
+      "duration": 4.5
+    },
+    {
+      "file": "animations/slot_4/render.mov",
+      "start_in_output": 23.0,
+      "duration": 3.0
+    }
+  ],
+  "subtitles": "master.srt",
+  "total_duration_s": 29.6
+}
