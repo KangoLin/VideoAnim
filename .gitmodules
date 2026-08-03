@@ -1,0 +1,6 @@
+[submodule "magicui"]
+	path = magicui
+	url = https://github.com/magicuidesign/magicui.git
+[submodule "react-bits"]
+	path = react-bits
+	url = https://github.com/davidhdev/react-bits.git
