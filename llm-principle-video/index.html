@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM原理讲解视频</title>
+  <style>
+    @font-face {
+      font-family: 'PingFang SC';
+      src: local('PingFang SC'), local('PingFang SC Regular');
+    }
+
+    @font-face {
+      font-family: 'Microsoft YaHei';
+      src: local('Microsoft YaHei'), local('Microsoft YaHei Regular');
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: #0a0a0f;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .clip {
+      visibility: hidden;
+    }
+
+    #composition {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background: #0a0a0f;
+    }
+
+    /* 底层：原始视频 */
+    #video-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    #video-layer video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 中层：字幕区域 */
+    #subtitle-layer {
+      position: absolute;
+      bottom: 60px;
+      left: 0;
+      right: 0;
+      height: 120px;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0 80px;
+    }
+
+    .subtitle-container {
+      background: rgba(10, 10, 20, 0.75);
+      backdrop-filter: blur(10px);
+      padding: 16px 32px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      max-width: 80%;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .subtitle-text {
+      font-size: 32px;
+      line-height: 1.5;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .keyword {
+      color: #00d4ff;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+    }
+
+    .keyword-purple {
+      color: #a855f7;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+    }
+
+    /* 顶层：信息卡片 */
+    #info-cards-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    /* 左侧卡片区域 */
+    .left-card {
+      position: absolute;
+      left: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 460px;
+      background: rgba(20, 20, 30, 0.85);
+      backdrop-filter: blur(15px);
+      border-radius: 16px;
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      padding: 32px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-title {
+      font-size: 42px;
+      font-weight: 700;
+      color: #00d4ff;
+      margin-bottom: 20px;
+      line-height: 1.3;
+    }
+
+    .card-content {
+      font-size: 28px;
+      line-height: 1.6;
+      color: #e0e0e0;
+    }
+
+    /* 右侧数据区域 */
+    .right-card {
+      position: absolute;
+      right: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 280px;
+      background: rgba(20, 20, 30, 0.85);
+      backdrop-filter: blur(15px);
+      border-radius: 16px;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      padding: 32px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .data-value {
+      font-size: 68px;
+      font-weight: 700;
+      color: #a855f7;
+      text-align: center;
+      margin: 20px 0;
+      font-family: 'Courier New', monospace;
+    }
+
+    .data-label {
+      font-size: 24px;
+      color: #b0b0b0;
+      text-align: center;
+    }
+
+    /* 中央提示 */
+    .center-cta {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .cta-text {
+      font-size: 56px;
+      font-weight: 700;
+      color: #00d4ff;
+      text-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.8;
+        transform: scale(1.05);
+      }
+    }
+
+    /* 分词动画 */
+    .token {
+      display: inline-block;
+      padding: 4px 12px;
+      margin: 4px;
+      background: rgba(0, 212, 255, 0.2);
+      border: 1px solid #00d4ff;
+      border-radius: 8px;
+      animation: fadeInUp 0.5s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 向量空间动画 */
+    .vector-word {
+      position: absolute;
+      font-size: 20px;
+      color: #00d4ff;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) translateX(0);
+      }
+      50% {
+        transform: translateY(-10px) translateX(5px);
+      }
+    }
+
+    /* 注意力光束 */
+    .attention-beam {
+      position: absolute;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+      animation: beam-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes beam-pulse {
+      0%, 100% {
+        opacity: 0.3;
+        width: 0;
+      }
+      50% {
+        opacity: 1;
+        width: 100%;
+      }
+    }
+
+    /* 数字滚动效果 */
+    .number-roll {
+      display: inline-block;
+      overflow: hidden;
+      height: 1.2em;
+    }
+
+    .number-roll span {
+      display: inline-block;
+      animation: roll 0.5s ease-out;
+    }
+
+    @keyframes roll {
+      from {
+        transform: translateY(-100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    /* 候选词概率 */
+    .candidate-word {
+      display: inline-block;
+      margin: 8px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid #a855f7;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .candidate-word.selected {
+      opacity: 1;
+      transform: scale(1.2);
+      background: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+    }
+
+    .candidate-word:not(.selected) {
+      opacity: 0.4;
+      transform: scale(0.9);
+    }
+  </style>
+</head>
+<body>
+  <div id="composition"
+       class="clip"
+       data-composition-id="llm-principle-video-main"
+       data-start="0"
+       data-width="1920"
+       data-height="1080"
+       data-duration="49.6"
+       data-fps="30"
+       data-seed="42">
+
+    <!-- 底层：原始视频 -->
+    <div id="video-layer">
+      <video id="source-video"
+             class="clip"
+             src="assets/source-video.mp4"
+             data-start="0"
+             data-duration="49.6"
+             muted
+             playsinline></video>
+    </div>
+
+    <!-- 中层：字幕 -->
+    <div id="subtitle-layer">
+      <div id="subtitle-01" class="subtitle-container clip" data-start="0" data-duration="3.8">
+        <div class="subtitle-text">
+          很多人误以为AI是在<span class="keyword-purple">数据库</span>里<span class="keyword">搜答案</span>
+        </div>
+      </div>
+
+      <div id="subtitle-02" class="subtitle-container clip" data-start="3.8" data-duration="4.9">
+        <div class="subtitle-text">
+          其实，大语言模型的本质是<span class="keyword">预测下一个词</span>的函数
+        </div>
+      </div>
+
+      <div id="subtitle-03" class="subtitle-container clip" data-start="8.7" data-duration="3.8">
+        <div class="subtitle-text">
+          它先把文字<span class="keyword">拆成词源</span>，转成<span class="keyword-purple">高维向量</span>
+        </div>
+      </div>
+
+      <div id="subtitle-04" class="subtitle-container clip" data-start="12.5" data-duration="2.5">
+        <div class="subtitle-text">
+          让<span class="keyword">语意相近</span>的词彼此靠近
+        </div>
+      </div>
+
+      <div id="subtitle-05" class="subtitle-container clip" data-start="15.0" data-duration="3.5">
+        <div class="subtitle-text">
+          再用<span class="keyword-purple">注意力机制</span>为上下文的每个词分配<span class="keyword">权重</span>
+        </div>
+      </div>
+
+      <div id="subtitle-06" class="subtitle-container clip" data-start="18.5" data-duration="2.0">
+        <div class="subtitle-text">
+          捕捉<span class="keyword">长距离依赖</span>
+        </div>
+      </div>
+
+      <div id="subtitle-07" class="subtitle-container clip" data-start="20.5" data-duration="2.0">
+        <div class="subtitle-text">
+          这些能力全来自<span class="keyword-purple">训练</span>
+        </div>
+      </div>
+
+      <div id="subtitle-08" class="subtitle-container clip" data-start="22.5" data-duration="3.3">
+        <div class="subtitle-text">
+          在<span class="keyword">万亿级文本</span>上反复预测下一个词
+        </div>
+      </div>
+
+      <div id="subtitle-09" class="subtitle-container clip" data-start="25.8" data-duration="4.5">
+        <div class="subtitle-text">
+          把<span class="keyword-purple">亿万参数</span>调整到能精准预判语境中最合理的词
+        </div>
+      </div>
+
+      <div id="subtitle-10" class="subtitle-container clip" data-start="30.3" data-duration="2.5">
+        <div class="subtitle-text">
+          所以它流利回复的真相是
+        </div>
+      </div>
+
+      <div id="subtitle-11" class="subtitle-container clip" data-start="32.8" data-duration="4.0">
+        <div class="subtitle-text">
+          按<span class="keyword">上文概率</span>选出最合适的词，<span class="keyword-purple">循环输出</span>
+        </div>
+      </div>
+
+      <div id="subtitle-12" class="subtitle-container clip" data-start="36.8" data-duration="2.0">
+        <div class="subtitle-text">
+          直到一句话完成
+        </div>
+      </div>
+
+      <div id="subtitle-13" class="subtitle-container clip" data-start="38.8" data-duration="1.5">
+        <div class="subtitle-text">
+          它并不知道
+        </div>
+      </div>
+
+      <div id="subtitle-14" class="subtitle-container clip" data-start="40.3" data-duration="2.5">
+        <div class="subtitle-text">
+          只是把<span class="keyword">语言规律</span>压缩进了参数里
+        </div>
+      </div>
+
+      <div id="subtitle-15" class="subtitle-container clip" data-start="42.8" data-duration="3.0">
+        <div class="subtitle-text">
+          看懂原理，才能更<span class="keyword-purple">理性</span>地使用它
+        </div>
+      </div>
+
+      <div id="subtitle-16" class="subtitle-container clip" data-start="45.8" data-duration="3.5">
+        <div class="subtitle-text">
+          <span class="keyword">关注我</span>，理性看待每一次科技浪潮
+        </div>
+      </div>
+    </div>
+
+    <!-- 顶层：信息卡片 -->
+    <div id="info-cards-layer">
+      <!-- 00:00-00:03.8: 数据库搜索动画 -->
+      <div id="card-database" class="left-card clip" data-start="0" data-duration="3.8">
+        <div class="card-title">数据库搜索？</div>
+        <div class="card-content">
+          <div style="position: relative; padding: 20px;">
+            <div style="font-size: 24px; margin-bottom: 16px; color: #a0a0a0;">
+              🔍 搜索 "答案"
+            </div>
+            <div style="
+              font-size: 28px;
+              color: #ff4444;
+              position: relative;
+              display: inline-block;
+            ">
+              ❌ 不是这样工作的
+              <div style="
+                position: absolute;
+                top: 50%;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: #ff4444;
+                transform: rotate(-5deg);
+              "></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 00:03.8-00:08.7: 文字预测动画 -->
+      <div id="card-prediction" class="left-card clip" data-start="3.8" data-duration="4.9">
+        <div class="card-title">预测下一个词</div>
+        <div class="card-content">
+          <div style="padding: 20px;">
+            <div style="font-size: 32px; margin-bottom: 20px;">
+              <span style="color: #00d4ff;">大语言</span> <span style="color: #a855f7; font-weight: 700;">模型</span>
+            </div>
+            <div style="
+              display: flex;
+              align-items: center;
+              gap: 12px;
+              margin-top: 16px;
+            ">
+              <div style="flex: 1; height: 2px; background: linear-gradient(90deg, #00d4ff, #a855f7);"></div>
+              <div style="font-size: 28px; color: #a855f7; font-weight: 700;">→ 模型</div>
+            </div>
+            <div style="
+              margin-top: 20px;
+              padding: 12px;
+              background: rgba(0, 212, 255, 0.1);
+              border-left: 3px solid #00d4ff;
+              font-size: 24px;
+            ">
+              基于上下文概率预测
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 00:08.7-00:12.5: 分词动画 -->
+      <div id="card-tokenization" class="left-card clip" data-start="8.7" data-duration="3.8">
+        <div class="card-title">文字拆成词源</div>
+        <div class="card-content">
+          <div style="padding: 20px;">
+            <div style="margin-bottom: 20px; font-size: 28px;">
+              "大语言模型" →
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <span class="token">大</span>
+              <span class="token">语言</span>
+              <span class="token">模型</span>
+            </div>
+            <div style="
+              margin-top: 24px;
+              padding: 12px;
+              background: rgba(168, 85, 247, 0.1);
+              border-radius: 8px;
+              font-size: 22px;
+            ">
+              每个 token → 高维向量
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 00:12.5-00:15.0: 向量空间 -->
+      <div id="card-vector-space" class="left-card clip" data-start="12.5" data-duration="2.5">
+        <div class="card-title">向量空间</div>
+        <div class="card-content">
+          <div style="
+            position: relative;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+          ">
+            <div class="vector-word" style="left: 20%; top: 30%;">AI</div>
+            <div class="vector-word" style="left: 25%; top: 50%;">人工智能</div>
+            <div class="vector-word" style="left: 22%; top: 70%;">机器学习</div>
+            <div style="
+              position: absolute;
+              left: 20%;
+              top: 50%;
+              width: 8%;
+              height: 40%;
+              border: 2px dashed #00d4ff;
+              border-radius: 50%;
+              opacity: 0.5;
+            "></div>
+            <div style="
+              position: absolute;
+              right: 10%;
+              top: 40%;
+              font-size: 20px;
+              color: #a855f7;
+            ">
+              语意相近 → 距离相近
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 00:15.0-00:18.5: 注意力机制 -->
+      <div id="card-attention" class="left-card clip" data-start="15.0" data-duration="3.5">
+        <div class="card-title">注意力机制</div>
+        <div class="card-content">
+          <div style="padding: 20px;">
+            <div style="
+              display: flex;
+              justify-content: space-around;
+              margin-bottom: 24px;
+              position: relative;
+            ">
+              <div style="text-align: center;">
+                <div style="font-size: 24px; margin-bottom: 8px;">大</div>
+                <div style="font-size: 16px; color: #a855f7;">权重: 0.1</div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-size: 24px; margin-bottom: 8px; color: #00d4ff;">语言</div>
+                <div style="font-size: 16px; color: #a855f7;">权重: 0.3</div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-size: 24px; margin-bottom: 8px; color: #00d4ff;">模型</div>
+                <div style="font-size: 16px; color: #a855f7;">权重: 0.6</div>
+              </div>
+            </div>
+            <div class="attention-beam" style="width: 80%; margin: 0 auto;"></div>
+            <div style="
+              margin-top: 20px;
+              text-align: center;
+              font-size: 22px;
+              color: #e0e0e0;
+            ">
+              动态关注重要信息
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 00:25.8-00:30.3: 亿万参数 -->
+      <div id="card-parameters" class="right-card clip" data-start="25.8" data-duration="4.5">
+        <div class="data-label">模型参数规模</div>
+        <div class="data-value">
+          <span class="number-roll">
+            <span>175B</span>
+          </span>
+        </div>
+        <div class="data-label">万亿级文本训练</div>
+        <div style="
+          margin-top: 20px;
+          padding: 12px;
+          background: rgba(168, 85, 247, 0.2);
+          border-radius: 8px;
+          font-size: 20px;
+          text-align: center;
+        ">
+          持续优化调整
+        </div>
+      </div>
+
+      <!-- 00:32.8-00:36.8: 概率选词 -->
+      <div id="card-probability" class="left-card clip" data-start="32.8" data-duration="4.0">
+        <div class="card-title">概率选词</div>
+        <div class="card-content">
+          <div style="padding: 20px;">
+            <div style="font-size: 24px; margin-bottom: 16px; color: #a0a0a0;">
+              基于上文概率选择：
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+              <div class="candidate-word selected">
+                <div style="font-size: 28px;">模型</div>
+                <div style="font-size: 16px; color: #a855f7;">85%</div>
+              </div>
+              <div class="candidate-word">
+                <div style="font-size: 28px;">系统</div>
+                <div style="font-size: 16px; color: #a855f7;">10%</div>
+              </div>
+              <div class="candidate-word">
+                <div style="font-size: 28px;">算法</div>
+                <div style="font-size: 16px; color: #a855f7;">5%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 00:45.8-00:49.3: 关注我 -->
+      <div id="card-cta" class="center-cta clip" data-start="45.8" data-duration="3.5">
+        <div class="cta-text">关注我</div>
+        <div style="
+          font-size: 28px;
+          color: #e0e0e0;
+          margin-top: 20px;
+        ">
+          理性看待科技浪潮
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Register timeline for HyperFrames
+    window.__timelines = window.__timelines || {};
+    window.__timelines['llm-principle-video-main'] = {
+      duration: 49.6,
+      fps: 30,
+      seed: 42
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://hyperframes.dev/schema/hyperframes.json",
+  "name": "llm-principle-video",
+  "version": "1.0.0",
+  "description": "LLM原理讲解视频 - 婴儿讲解大语言模型工作原理",
+  "composition": {
+    "duration": 49.6,
+    "fps": 30,
+    "width": 1920,
+    "height": 1080,
+    "background": "#0a0a0f"
+  },
+  "media": {
+    "video": {
+      "source": "C:\\Users\\xgame\\Desktop\\kling_20260803_作品_表情平静_自信的婴儿_4372_0.mp4",
+      "position": "full",
+      "zIndex": 0
+    },
+    "transcript": {
+      "source": "e:\\VideoAnim\\baby_video_audio.srt",
+      "format": "srt"
+    }
+  },
+  "variables": {
+    "seed": 42,
+    "primaryColor": "#00d4ff",
+    "secondaryColor": "#a855f7",
+    "accentColor": "#3b82f6",
+    "textColor": "#ffffff",
+    "cardBg": "rgba(20, 20, 30, 0.85)",
+    "fontSize": {
+      "title": 48,
+      "subtitle": 36,
+      "body": 28
+    },
+    "safeAreas": {
+      "left": {
+        "x": 40,
+        "width": 460
+      },
+      "right": {
+        "x": 1600,
+        "width": 280
+      },
+      "bottom": {
+        "y": 60,
+        "height": 120
+      }
+    }
+  },
+  "tracks": [
+    {
+      "id": "video-layer",
+      "type": "video",
+      "zIndex": 0
+    },
+    {
+      "id": "subtitle-layer",
+      "type": "overlay",
+      "zIndex": 1
+    },
+    {
+      "id": "info-cards-layer",
+      "type": "overlay",
+      "zIndex": 2
+    }
+  ],
+  "animations": [
+    {
+      "id": "database-search",
+      "start": 0,
+      "end": 3.8,
+      "type": "concept-card",
+      "position": "left"
+    },
+    {
+      "id": "word-prediction",
+      "start": 3.8,
+      "end": 8.7,
+      "type": "concept-card",
+      "position": "left"
+    },
+    {
+      "id": "tokenization",
+      "start": 8.7,
+      "end": 12.5,
+      "type": "concept-card",
+      "position": "left"
+    },
+    {
+      "id": "vector-space",
+      "start": 12.5,
+      "end": 15.0,
+      "type": "concept-card",
+      "position": "left"
+    },
+    {
+      "id": "attention-mechanism",
+      "start": 15.0,
+      "end": 18.5,
+      "type": "concept-card",
+      "position": "left"
+    },
+    {
+      "id": "parameters-count",
+      "start": 25.8,
+      "end": 30.3,
+      "type": "data-visualization",
+      "position": "right"
+    },
+    {
+      "id": "probability-selection",
+      "start": 32.8,
+      "end": 36.8,
+      "type": "concept-card",
+      "position": "left"
+    },
+    {
+      "id": "follow-me",
+      "start": 45.8,
+      "end": 49.3,
+      "type": "call-to-action",
+      "position": "center"
+    }
+  ],
+  "output": {
+    "format": "mp4",
+    "codec": "h264",
+    "quality": "high",
+    "filename": "final.mp4"
+  }
+}

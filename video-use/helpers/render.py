@@ -49,10 +49,10 @@ except Exception:
 # every major vertical-video platform. Do not drop this below ~75 without a
 # specific reason.
 SUB_FORCE_STYLE = (
-    "FontName=Microsoft YaHei,FontSize=24,Bold=1,"
+    "FontName=Microsoft YaHei,FontSize=48,Bold=1,"
     "PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BackColour=&H00000000,"
-    "BorderStyle=1,Outline=2,Shadow=0,"
-    "Alignment=2,MarginV=120"
+    "BorderStyle=1,Outline=3,Shadow=0,"
+    "Alignment=2,MarginV=80"
 )
 
 # -------- Helpers ------------------------------------------------------------
@@ -268,7 +268,10 @@ def concat_segments(segment_paths: list[Path], out_path: Path, edit_dir: Path) -
     """Lossless concat via the concat demuxer. No re-encode."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     concat_list = edit_dir / "_concat.txt"
-    concat_list.write_text("".join(f"file '{p.resolve()}'\n" for p in segment_paths))
+    lines = "".join(
+        f"file '{str(p.resolve()).replace(chr(92), '/')}'\n" for p in segment_paths
+    )
+    concat_list.write_text(lines, encoding="utf-8")
 
     cmd = [
         "ffmpeg", "-y",
@@ -337,7 +340,7 @@ def build_master_srt(edl: dict, edit_dir: Path, out_path: Path) -> None:
             seg_offset += seg_duration
             continue
 
-        transcript = json.loads(tr_path.read_text())
+        transcript = json.loads(tr_path.read_text(encoding="utf-8"))
         words_in_seg = _words_in_range(transcript, seg_start, seg_end)
 
         # Group into 2-word chunks, break on punctuation
@@ -380,7 +383,7 @@ def build_master_srt(edl: dict, edit_dir: Path, out_path: Path) -> None:
         lines.append(f"{_srt_timestamp(a)} --> {_srt_timestamp(b)}")
         lines.append(t)
         lines.append("")
-    out_path.write_text("\n".join(lines))
+    out_path.write_text("\n".join(lines), encoding="utf-8")
     print(f"master SRT → {out_path.name} ({len(entries)} cues)")
 
 
@@ -493,6 +496,20 @@ def apply_loudnorm_two_pass(
 # -------- Final compositing (Rule 1 + Rule 4) -------------------------------
 
 
+def probe_size(video: Path) -> tuple[int, int]:
+    """Return (width, height) of the first video stream, defaulting to 1920x1080."""
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0",
+             "-show_entries", "stream=width,height", "-of", "csv=p=0", str(video)],
+            capture_output=True, text=True, check=True,
+        )
+        w, h = map(int, out.stdout.strip().split(","))
+        return w, h
+    except Exception:
+        return 1920, 1080
+
+
 def build_final_composite(
     base_path: Path,
     overlays: list[dict],
@@ -535,12 +552,19 @@ def build_final_composite(
         )
         current = next_label
 
-    # Subtitles LAST — Rule 1
+    # Subtitles LAST — Rule 1. For SRT, original_size pins libass' script
+    # resolution to the canvas so FontSize/MarginV are true pixels (libass
+    # defaults SRT to 384x288, upscaling fonts ~3.75x). ASS files carry their
+    # own PlayRes, so they render as-authored without a force_style override.
     if has_subs:
         subs_abs = str(subtitles_path.resolve()).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
-        filter_parts.append(
-            f"{current}subtitles='{subs_abs}':force_style='{SUB_FORCE_STYLE}'[outv]"
-        )
+        if subtitles_path.suffix.lower() == ".ass":
+            filter_parts.append(f"{current}subtitles='{subs_abs}'[outv]")
+        else:
+            ow, oh = probe_size(base_path)
+            filter_parts.append(
+                f"{current}subtitles='{subs_abs}':original_size={ow}x{oh}:force_style='{SUB_FORCE_STYLE}'[outv]"
+            )
         out_label = "[outv]"
     else:
         # Rename the last overlay output to [outv] for consistency
@@ -607,7 +631,7 @@ def main() -> None:
     if not edl_path.exists():
         sys.exit(f"edl not found: {edl_path}")
 
-    edl = json.loads(edl_path.read_text())
+    edl = json.loads(edl_path.read_text(encoding="utf-8"))
     edit_dir = edl_path.parent
     out_path = args.output.resolve()
 

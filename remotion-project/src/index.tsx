@@ -25,7 +25,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="BrainTech"
         component={BrainTechComposition}
-        durationInFrames={30 * 30}
+        durationInFrames={Math.ceil(77.485 * 30)}
         fps={30}
         width={1920}
         height={1080}

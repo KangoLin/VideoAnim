@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import {
   AbsoluteFill,
   Sequence,
@@ -7,15 +7,9 @@ import {
   interpolate,
   spring,
   Video,
+  Audio,
   staticFile,
 } from "remotion";
-import { Lottie } from "@remotion/lottie";
-import geometricData from "../assets/lottie/geometric.json";
-import radarData from "../assets/lottie/radar.json";
-import dodecahedronData from "../assets/lottie/dodecahedron.json";
-import starburstData from "../assets/lottie/starburst.json";
-import loadingData from "../assets/lottie/bar_loading.json";
-import particleData from "../assets/lottie/particle.json";
 
 const THEME = {
   primary: "#00F5FF",
@@ -32,332 +26,545 @@ const THEME = {
 };
 
 const FPS = 30;
-const TOTAL_FRAMES = FPS * 30;
+const TOTAL_FRAMES = Math.ceil(77.485 * FPS);
+const CANVAS_WIDTH = 1920;
+const CANVAS_HEIGHT = 1080;
 
-const SCRIPT_SEGMENTS = [
-  { start: 0, end: 10, text: "我们头顶这个重约1.4公斤", highlight: "1.4公斤" },
-  { start: 10, end: 19, text: "宇宙最复杂的结构", highlight: "最复杂" },
-  { start: 19, end: 27, text: "860亿个神经元", highlight: "860亿" },
-  { start: 27, end: 37, text: "需要数2700多年", highlight: "2700年" },
-  { start: 37, end: 47, text: "只够点亮20瓦灯泡", highlight: "20瓦" },
-  { start: 47, end: 56, text: "支撑思考、记忆、情绪", highlight: "思考记忆" },
-  { start: 56, end: 66, text: "大脑特别会偷懒", highlight: "偷懒" },
-  { start: 66, end: 77, text: "随身携带的宇宙", highlight: "宇宙" },
-];
+const LAYOUT = {
+  redBoxLeft: { x: 40, width: 460 },
+  redBoxRight: { x: 1420, width: 460 },
+  blueBox: { top: 870, height: 120 },
+} as const;
 
-const SCENES = [
-  { id: 1, from: 0, duration: 4, type: "intro" },
-  { id: 2, from: 4, duration: 6, type: "neuron" },
-  { id: 3, from: 10, duration: 6, type: "energy" },
-  { id: 4, from: 16, duration: 6, type: "function" },
-  { id: 5, from: 22, duration: 5, type: "lazy" },
-  { id: 6, from: 27, duration: 3, type: "outro" },
+const SUB_SCENES = [
+  { id: "intro", from: 0, duration: 15, rule: "RULE 01", title: "宇宙最复杂", subtitle: "的结构" },
+  { id: "neuron", from: 15, duration: 13, rule: "RULE 02", title: "860亿神经元", subtitle: "2700年才数完" },
+  { id: "energy", from: 28, duration: 17, rule: "RULE 03", title: "20瓦能耗", subtitle: "只够点亮一个灯泡" },
+  { id: "lazy", from: 45, duration: 14, rule: "RULE 04", title: "大脑偷懒", subtitle: "90%决定靠系统1" },
 ];
 
 export const BrainTechComposition: React.FC = () => {
   const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
-
-  return (
-    <AbsoluteFill style={{ backgroundColor: THEME.dark }}>
-      <BackgroundLayer frame={frame} width={width} height={height} />
-      <BrainVisualization frame={frame} />
-      <MainVideo />
-      <MainContent />
-      <TechHUD frame={frame} />
-      <SubtitleBar frame={frame} />
-      <ProgressBar frame={frame} />
-    </AbsoluteFill>
-  );
-};
-
-const useFadeIn = (startFrame: number, duration: number) => {
-  const frame = useCurrentFrame();
-  return interpolate(
-    frame,
-    [startFrame, startFrame + duration],
-    [0, 1],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
-  );
-};
-
-const BackgroundLayer: React.FC<{ frame: number; width: number; height: number }> = ({
-  frame,
-  width,
-  height,
-}) => {
-  const gradientShift = interpolate(frame, [0, TOTAL_FRAMES], [0, 360]);
-  const pulse = spring({ frame, fps: FPS, config: { damping: 200 } });
 
   return (
     <AbsoluteFill>
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: `radial-gradient(ellipse at ${50 + pulse * 10}% ${30 + pulse * 8}%, #0d0d1a 0%, #0a0a0f 50%, #050508 100%)`,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: `conic-gradient(from ${gradientShift}deg at 50% 40%, transparent 0%, ${THEME.primary}20 8%, transparent 15%, ${THEME.secondary}15 25%, transparent 35%, ${THEME.accent}10 45%, transparent 55%)`,
-          opacity: 0.35,
-        }}
-      />
-      <GridBackground width={width} height={height} />
-      <NeuronParticles frame={frame} width={width} height={height} />
+      <FullVideo />
+      <FullAudio />
+      <VideoOverlayMasks frame={frame} />
+      <SidebarAnimations frame={frame} />
+      <MainContent />
+      <BottomBar frame={frame} />
+      <TechHUD frame={frame} />
     </AbsoluteFill>
   );
 };
 
-const GridBackground: React.FC<{ width: number; height: number }> = ({ width, height }) => {
-  return (
-    <svg width={width} height={height} style={{ position: "absolute", inset: 0, opacity: 0.06 }}>
-      <defs>
-        <pattern id="brainGrid" width="80" height="80" patternUnits="userSpaceOnUse">
-          <path d="M 80 0 L 0 0 0 80" fill="none" stroke={THEME.primary} strokeWidth="0.5" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#brainGrid)" />
-    </svg>
-  );
-};
-
-const NeuronParticles: React.FC<{ frame: number; width: number; height: number }> = ({
-  frame,
-  width,
-  height,
-}) => {
-  const nodes = Array.from({ length: 30 }, (_, i) => ({
-    id: i,
-    x: 10 + (i * 31) % 80 + Math.sin(frame * 0.02 + i) * 5,
-    y: 20 + (i * 47) % 60 + Math.cos(frame * 0.02 + i) * 3,
-    size: 2 + (i % 4),
-    phase: i,
-  }));
-
-  const connections: { x1: number; y1: number; x2: number; y2: number; opacity: number }[] = [];
-  for (let i = 0; i < nodes.length; i++) {
-    for (let j = i + 1; j < Math.min(i + 3, nodes.length); j++) {
-      const dist = Math.abs(nodes[i].x - nodes[j].x) + Math.abs(nodes[i].y - nodes[j].y);
-      if (dist < 20) {
-        const opacity = 0.15 + 0.1 * Math.sin(frame * 0.05 + i + j);
-        connections.push({
-          x1: nodes[i].x,
-          y1: nodes[i].y,
-          x2: nodes[j].x,
-          y2: nodes[j].y,
-          opacity,
-        });
-      }
-    }
-  }
-
-  return (
-    <svg width={width} height={height} style={{ position: "absolute", inset: 0 }}>
-      {connections.map((c, i) => (
-        <line
-          key={`line-${i}`}
-          x1={`${c.x1}%`}
-          y1={`${c.y1}%`}
-          x2={`${c.x2}%`}
-          y2={`${c.y2}%`}
-          stroke={THEME.primary}
-          strokeWidth="0.5"
-          opacity={c.opacity}
-        />
-      ))}
-      {nodes.map((n) => (
-        <circle
-          key={`node-${n.id}`}
-          cx={`${n.x}%`}
-          cy={`${n.y}%`}
-          r={n.size}
-          fill={THEME.primary}
-          opacity={0.4 + 0.2 * Math.sin(frame * 0.03 + n.phase)}
-          style={{ filter: `drop-shadow(0 0 ${n.size * 2}px ${THEME.primary})` }}
-        />
-      ))}
-    </svg>
-  );
-};
-
-const BrainVisualization: React.FC<{ frame: number }> = ({ frame }) => {
-  const brainPulse = spring({ frame, fps: FPS, config: { damping: 150 } });
-  const brainScale = 0.8 + brainPulse * 0.2;
-  const rotateFrame = interpolate(frame, [0, TOTAL_FRAMES], [0, 360], {
-    extrapolateRight: "clamp",
-  });
-
+const FullVideo: React.FC = () => {
   return (
     <Sequence from={0} durationInFrames={TOTAL_FRAMES}>
-      <div
-        style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: `translate(-50%, -50%) scale(${brainScale})`,
-          width: 700,
-          height: 700,
-          opacity: 0.5,
-          zIndex: 2,
-        }}
-      >
-        <Lottie
-          animationData={dodecahedronData}
-          loop
-          style={{ width: "100%", height: "100%", transform: `rotate(${rotateFrame * 0.2}deg)` }}
-        />
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          width: 500,
-          height: 500,
-          opacity: 0.3,
-          zIndex: 3,
-        }}
-      >
-        <Lottie
-          animationData={radarData}
-          loop
-          style={{ width: "100%", height: "100%" }}
-        />
-      </div>
-    </Sequence>
-  );
-};
-
-const MainVideo: React.FC = () => {
-  return (
-    <Sequence from={0} durationInFrames={TOTAL_FRAMES}>
-      <div
-        style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          width: 640,
-          height: 360,
-          borderRadius: 16,
-          overflow: "hidden",
-          border: `2px solid ${THEME.primary}30`,
-          boxShadow: `0 0 40px ${THEME.primary}20, 0 0 80px ${THEME.secondary}10`,
-          zIndex: 5,
-        }}
-      >
+      <AbsoluteFill style={{ zIndex: 0 }}>
         <Video
-          src={staticFile("baby_video_fixed.mp4")}
+          src={staticFile("baby_video_original.mp4")}
+          startFrom={0}
+          endAt={TOTAL_FRAMES}
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
           playbackRate={1}
         />
-      </div>
+      </AbsoluteFill>
     </Sequence>
+  );
+};
+
+const FullAudio: React.FC = () => {
+  return (
+    <Sequence from={0} durationInFrames={TOTAL_FRAMES}>
+      <Audio src={staticFile("baby_audio.wav")} volume={1} />
+    </Sequence>
+  );
+};
+
+const VideoOverlayMasks: React.FC<{ frame: number }> = ({ frame }) => {
+  return (
+    <>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: `linear-gradient(180deg, 
+            rgba(10,10,15,0.3) 0%, 
+            rgba(10,10,15,0.1) 20%, 
+            rgba(10,10,15,0) 40%, 
+            rgba(10,10,15,0) 60%, 
+            rgba(10,10,15,0.5) 85%, 
+            rgba(10,10,15,0.85) 100%)`,
+          zIndex: 1,
+          pointerEvents: "none",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 500,
+          height: CANVAS_HEIGHT,
+          background: `linear-gradient(90deg, rgba(10,10,15,0.7) 0%, rgba(10,10,15,0.3) 60%, transparent 100%)`,
+          zIndex: 2,
+          pointerEvents: "none",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          right: 0,
+          top: 0,
+          width: 500,
+          height: CANVAS_HEIGHT,
+          background: `linear-gradient(270deg, rgba(10,10,15,0.7) 0%, rgba(10,10,15,0.3) 60%, transparent 100%)`,
+          zIndex: 2,
+          pointerEvents: "none",
+        }}
+      />
+    </>
+  );
+};
+
+const SidebarAnimations: React.FC<{ frame: number }> = ({ frame }) => {
+  return (
+    <>
+      <LeftSidebarDecor frame={frame} />
+      <RightSidebarDecor frame={frame} />
+    </>
+  );
+};
+
+const LeftSidebarDecor: React.FC<{ frame: number }> = ({ frame }) => {
+  const glow = 0.5 + 0.5 * Math.sin(frame * 0.05);
+  const lines = Array.from({ length: 8 }, (_, i) => ({
+    y: 150 + i * 110,
+    progress: ((frame * 0.4 + i * 35) % 100) / 100,
+    i,
+  }));
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: 500,
+        height: CANVAS_HEIGHT,
+        zIndex: 5,
+        pointerEvents: "none",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          left: 30,
+          top: 100,
+          width: 3,
+          height: CANVAS_HEIGHT - 200,
+          background: `linear-gradient(180deg, transparent, ${THEME.primary}60, ${THEME.primary}30, transparent)`,
+          boxShadow: `0 0 30px ${THEME.primary}30`,
+        }}
+      />
+      {lines.map(({ y, progress, i }) => {
+        const opacity = 0.3 + 0.3 * Math.sin(frame * 0.08 + i);
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: 30,
+              top: y,
+              width: 50 + progress * 300,
+              height: 2,
+              background: `linear-gradient(90deg, ${THEME.primary}, transparent)`,
+              opacity,
+              boxShadow: `0 0 5px ${THEME.primary}50`,
+            }}
+          />
+        );
+      })}
+      {[0, 90, 180, 270].map((angle) => {
+        const rad = (angle * Math.PI) / 180;
+        const r = 80 + glow * 40;
+        const cx = 30 + Math.cos(rad) * r;
+        const cy = CANVAS_HEIGHT / 2 + Math.sin(rad) * r;
+        return (
+          <div
+            key={angle}
+            style={{
+              position: "absolute",
+              left: cx - 5,
+              top: cy - 5,
+              width: 10,
+              height: 10,
+              borderRadius: "50%",
+              background: THEME.primary,
+              opacity: 0.4 + glow * 0.4,
+              boxShadow: `0 0 16px ${THEME.primary}`,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+const RightSidebarDecor: React.FC<{ frame: number }> = ({ frame }) => {
+  const glow = 0.5 + 0.5 * Math.sin(frame * 0.05);
+  const lines = Array.from({ length: 8 }, (_, i) => ({
+    y: 150 + i * 110,
+    progress: ((frame * 0.4 + i * 35) % 100) / 100,
+    i,
+  }));
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        right: 0,
+        top: 0,
+        width: 500,
+        height: CANVAS_HEIGHT,
+        zIndex: 5,
+        pointerEvents: "none",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          right: 30,
+          top: 100,
+          width: 3,
+          height: CANVAS_HEIGHT - 200,
+          background: `linear-gradient(180deg, transparent, ${THEME.secondary}60, ${THEME.secondary}30, transparent)`,
+          boxShadow: `0 0 30px ${THEME.secondary}30`,
+        }}
+      />
+      {lines.map(({ y, progress, i }) => {
+        const opacity = 0.3 + 0.3 * Math.sin(frame * 0.08 + i);
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              right: 30,
+              top: y,
+              width: 50 + progress * 300,
+              height: 2,
+              background: `linear-gradient(270deg, ${THEME.secondary}, transparent)`,
+              opacity,
+              boxShadow: `0 0 5px ${THEME.secondary}50`,
+            }}
+          />
+        );
+      })}
+    </div>
   );
 };
 
 const MainContent: React.FC = () => {
   return (
     <AbsoluteFill>
-      {SCENES.map((scene) => (
-        <Sequence
-          key={scene.id}
-          from={scene.from * FPS}
-          durationInFrames={scene.duration * FPS}
-        >
-          <SceneContent scene={scene} />
+      {SUB_SCENES.map((sub) => (
+        <Sequence key={sub.id} from={sub.from * FPS} durationInFrames={sub.duration * FPS}>
+          {sub.id === "intro" && <IntroScene />}
+          {sub.id === "neuron" && <NeuronScene />}
+          {sub.id === "energy" && <EnergyScene />}
+          {sub.id === "lazy" && <LazyScene />}
         </Sequence>
       ))}
+      <Sequence from={59 * FPS} durationInFrames={18 * FPS}>
+        <OutroScene />
+      </Sequence>
     </AbsoluteFill>
   );
 };
 
-const SceneContent: React.FC<{ scene: typeof SCENES[0] }> = ({ scene }) => {
-  switch (scene.type) {
-    case "intro":
-      return <IntroScene />;
-    case "neuron":
-      return <NeuronScene />;
-    case "energy":
-      return <EnergyScene />;
-    case "function":
-      return <FunctionScene />;
-    case "lazy":
-      return <LazyScene />;
-    case "outro":
-      return <OutroScene />;
-    default:
-      return null;
-  }
+const AnimatedRuleTag: React.FC<{ rule: string; frame: number; delay?: number; color?: string }> = ({
+  rule,
+  frame,
+  delay = 0,
+  color = THEME.primary,
+}) => {
+  const springIn = spring({ frame: frame - delay, fps: FPS, config: { damping: 14 } });
+  const glowPulse = 0.5 + 0.5 * Math.sin(frame * 0.1);
+
+  return (
+    <div
+      style={{
+        opacity: springIn,
+        transform: `translateY(${(1 - springIn) * -30}px)`,
+        marginBottom: 24,
+      }}
+    >
+      <div
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 14,
+          padding: "10px 24px",
+          background: `${THEME.dark}85`,
+          border: `1px solid ${color}60`,
+          borderRadius: 6,
+          fontSize: 22,
+          fontFamily: "monospace",
+          color,
+          letterSpacing: "0.2em",
+          boxShadow: `0 0 ${12 + glowPulse * 16}px ${color}30`,
+        }}
+      >
+        <span
+          style={{
+            width: 10,
+            height: 10,
+            background: color,
+            borderRadius: "50%",
+            boxShadow: `0 0 10px ${color}`,
+          }}
+        />
+        {rule}
+      </div>
+    </div>
+  );
+};
+
+const AnimatedNumber: React.FC<{
+  frame: number;
+  value: string;
+  unit?: string;
+  color: string;
+  delay?: number;
+  size?: number;
+}> = ({ frame, value, unit, color, delay = 10, size = 100 }) => {
+  const springIn = spring({ frame: frame - delay, fps: FPS, config: { damping: 12 } });
+  const glow = 0.5 + 0.5 * Math.sin(frame * 0.08);
+
+  return (
+    <div
+      style={{
+        opacity: springIn,
+        transform: `translateY(${(1 - springIn) * 40}px) scale(${0.7 + springIn * 0.3})`,
+      }}
+    >
+      <span
+        style={{
+          fontSize: size,
+          fontWeight: 800,
+          color,
+          textShadow: `0 0 ${40 + glow * 60}px ${color}80`,
+          lineHeight: 1,
+        }}
+      >
+        {value}
+      </span>
+      {unit && (
+        <span style={{ fontSize: size * 0.5, color, fontWeight: 600, marginLeft: 6 }}>
+          {unit}
+        </span>
+      )}
+    </div>
+  );
+};
+
+const AnimatedText: React.FC<{
+  frame: number;
+  text: string;
+  color?: string;
+  size?: number;
+  delay?: number;
+  align?: "left" | "right";
+}> = ({ frame, text, color = THEME.text, size = 52, delay = 15, align = "left" }) => {
+  const springIn = spring({ frame: frame - delay, fps: FPS, config: { damping: 12 } });
+  const glow = 0.5 + 0.5 * Math.sin(frame * 0.06);
+
+  return (
+    <div
+      style={{
+        opacity: springIn,
+        transform: `translateY(${(1 - springIn) * 30}px)`,
+        textAlign: align,
+      }}
+    >
+      <span
+        style={{
+          fontSize: size,
+          color,
+          fontWeight: 700,
+          lineHeight: 1.2,
+          textShadow: `0 0 ${30 + glow * 40}px ${color}60`,
+        }}
+      >
+        {text}
+      </span>
+    </div>
+  );
+};
+
+const AnimatedBar: React.FC<{
+  frame: number;
+  label: string;
+  value: number;
+  max?: number;
+  color: string;
+  delay?: number;
+}> = ({ frame, label, value, max = 100, color, delay = 20 }) => {
+  const progress = interpolate(frame, [delay, delay + 30], [0, (value / max) * 100], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const glow = 0.5 + 0.5 * Math.sin(frame * 0.1);
+
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+        <span style={{ fontSize: 20, color: THEME.textSecondary }}>{label}</span>
+        <span style={{ fontSize: 22, color: THEME.text, fontWeight: 600 }}>
+          {Math.round(progress)}%
+        </span>
+      </div>
+      <div style={{ height: 22, background: `${THEME.border}80`, borderRadius: 11, overflow: "hidden" }}>
+        <div
+          style={{
+            width: `${progress}%`,
+            height: "100%",
+            background: `linear-gradient(90deg, ${color}60, ${color})`,
+            borderRadius: 11,
+            boxShadow: `0 0 ${10 + glow * 14}px ${color}60`,
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+const ListItem: React.FC<{
+  frame: number;
+  text: string;
+  color?: string;
+  delay?: number;
+}> = ({ frame, text, color = THEME.primary, delay = 25 }) => {
+  const springIn = spring({ frame: frame - delay, fps: FPS, config: { damping: 14 } });
+  return (
+    <div
+      style={{
+        opacity: springIn,
+        transform: `translateY(${(1 - springIn) * 20}px)`,
+        display: "flex",
+        alignItems: "flex-start",
+        gap: 14,
+        marginBottom: 16,
+      }}
+    >
+      <div
+        style={{
+          width: 8,
+          height: 8,
+          background: color,
+          borderRadius: "50%",
+          marginTop: 10,
+          boxShadow: `0 0 8px ${color}`,
+          flexShrink: 0,
+        }}
+      />
+      <span style={{ fontSize: 22, color: THEME.textSecondary, lineHeight: 1.4 }}>{text}</span>
+    </div>
+  );
 };
 
 const IntroScene: React.FC = () => {
-  const opacity = useFadeIn(0, 30);
-  const subOpacity = useFadeIn(30, 45);
+  const frame = useCurrentFrame();
+  const sub = SUB_SCENES[0];
 
   return (
     <AbsoluteFill>
-      <Sequence from={0} durationInFrames={FPS * 4}>
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.redBoxLeft.x,
+          top: 140,
+          width: LAYOUT.redBoxLeft.width,
+          zIndex: 20,
+        }}
+      >
+        <AnimatedRuleTag rule={sub.rule} frame={frame} delay={2} />
+        <AnimatedText frame={frame} text="宇宙最复杂" color={THEME.text} size={80} delay={8} />
+        <AnimatedText frame={frame} text="的结构" color={THEME.text} size={80} delay={14} />
+        <div style={{ marginTop: 30 }}>
+          <ListItem frame={frame} text="1.4 公斤 · 豆腐般柔软" delay={20} />
+          <ListItem frame={frame} text="860 亿个神经元" delay={30} />
+          <ListItem frame={frame} text="每秒数一个需 2700 年" delay={40} />
+        </div>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.redBoxRight.x,
+          top: 160,
+          width: LAYOUT.redBoxRight.width,
+          zIndex: 20,
+        }}
+      >
+        <AnimatedRuleTag rule="SPEC" frame={frame} delay={25} color={THEME.secondary} />
         <div
           style={{
-            position: "absolute",
-            top: "12%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            textAlign: "center",
-            opacity: opacity,
+            display: "flex",
+            flexDirection: "column",
+            gap: 24,
           }}
         >
           <div
             style={{
-              fontSize: 20,
-              color: THEME.primary,
-              fontFamily: "monospace",
-              letterSpacing: "0.3em",
-              marginBottom: 12,
+              background: `${THEME.card}70`,
+              border: `1px solid ${THEME.primary}40`,
+              borderRadius: 16,
+              padding: "28px 32px",
             }}
           >
-            BRAIN FACTS
+            <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 14 }}>
+              BRAIN WEIGHT
+            </div>
+            <AnimatedNumber frame={frame} value="1.4" unit="KG" color={THEME.primary} delay={30} size={72} />
           </div>
           <div
             style={{
-              fontSize: 56,
-              color: THEME.text,
-              fontWeight: 700,
-              textShadow: `0 0 40px ${THEME.primary}60`,
+              background: `${THEME.card}70`,
+              border: `1px solid ${THEME.secondary}40`,
+              borderRadius: 16,
+              padding: "28px 32px",
             }}
           >
-            宇宙最复杂的结构
+            <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 14 }}>
+              NEURONS
+            </div>
+            <AnimatedNumber frame={frame} value="860" unit="亿" color={THEME.secondary} delay={40} size={72} />
+          </div>
+          <div
+            style={{
+              background: `${THEME.card}70`,
+              border: `1px solid ${THEME.accent}40`,
+              borderRadius: 16,
+              padding: "28px 32px",
+            }}
+          >
+            <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 14 }}>
+              COUNTING TIME
+            </div>
+            <AnimatedNumber frame={frame} value="2700" unit="年" color={THEME.accent} delay={50} size={72} />
           </div>
         </div>
-      </Sequence>
-      <Sequence from={30} durationInFrames={FPS * 3}>
-        <div
-          style={{
-            position: "absolute",
-            top: "25%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            fontSize: 22,
-            color: THEME.textSecondary,
-            textAlign: "center",
-            opacity: subOpacity,
-          }}
-        >
-          1.4 公斤 · 860 亿神经元 · 仅 20 瓦能耗
-        </div>
-      </Sequence>
+      </div>
     </AbsoluteFill>
   );
 };
 
 const NeuronScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const sub = SUB_SCENES[1];
   const countAnimation = interpolate(frame, [0, FPS * 3], [0, 86], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -365,408 +572,505 @@ const NeuronScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <Sequence from={0} durationInFrames={FPS * 6}>
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.redBoxLeft.x,
+          top: 140,
+          width: LAYOUT.redBoxLeft.width,
+          zIndex: 20,
+        }}
+      >
+        <AnimatedRuleTag rule={sub.rule} frame={frame} delay={2} />
+        <AnimatedText frame={frame} text={sub.title} color={THEME.primary} size={68} delay={10} />
+        <div style={{ marginTop: 24 }}>
+          <ListItem frame={frame} text="每个神经元约100亿突触" delay={20} />
+          <ListItem frame={frame} text="每秒数百万次连接" delay={28} />
+          <ListItem frame={frame} text="信号以电脉冲传递" delay={36} />
+        </div>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.redBoxRight.x,
+          top: 140,
+          width: LAYOUT.redBoxRight.width,
+          zIndex: 20,
+        }}
+      >
         <div
           style={{
-            position: "absolute",
-            top: "20%",
-            left: "15%",
-            padding: "24px 32px",
-            background: `${THEME.card}90`,
-            border: `1px solid ${THEME.primary}40`,
-            borderRadius: 16,
-            backdropFilter: "blur(10px)",
-            zIndex: 20,
+            background: `${THEME.card}75`,
+            border: `1px solid ${THEME.primary}50`,
+            borderRadius: 20,
+            padding: "28px 32px",
+            marginBottom: 24,
+            boxShadow: `0 0 40px ${THEME.primary}20`,
+          }}
+        >
+          <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 16 }}>
+            神经元总数
+          </div>
+          <AnimatedNumber frame={frame} value={String(Math.round(countAnimation))} unit="亿" color={THEME.primary} delay={5} size={96} />
+        </div>
+
+        <div
+          style={{
+            background: `${THEME.card}70`,
+            border: `1px solid ${THEME.border}`,
+            borderRadius: 18,
+            padding: "24px 28px",
+            marginBottom: 18,
+          }}
+        >
+          <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 18 }}>
+            如果每秒数一个
+          </div>
+          <AnimatedNumber frame={frame} value="2700" unit="年" color={THEME.warning} delay={30} size={68} />
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            gap: 16,
           }}
         >
           <div
             style={{
-              fontSize: 14,
-              color: THEME.primary,
-              fontFamily: "monospace",
-              letterSpacing: "0.15em",
-              marginBottom: 12,
+              flex: 1,
+              background: `${THEME.card}70`,
+              border: `1px solid ${THEME.accent}30`,
+              borderRadius: 16,
+              padding: "20px 22px",
             }}
           >
-            NEURON COUNT
+            <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 6 }}>信号速度</div>
+            <AnimatedNumber frame={frame} value="430" unit="km/h" color={THEME.accent} delay={40} size={40} />
           </div>
           <div
             style={{
-              fontSize: 72,
-              color: THEME.text,
-              fontWeight: 800,
-              textShadow: `0 0 30px ${THEME.primary}60`,
+              flex: 1,
+              background: `${THEME.card}70`,
+              border: `1px solid ${THEME.pink}30`,
+              borderRadius: 16,
+              padding: "20px 22px",
             }}
           >
-            {Math.round(countAnimation)}
-            <span style={{ fontSize: 36, color: THEME.primary }}> 亿</span>
-          </div>
-          <div style={{ fontSize: 16, color: THEME.textSecondary }}>个神经元组成</div>
-          <div
-            style={{
-              marginTop: 16,
-              fontSize: 13,
-              color: THEME.textMuted,
-              fontFamily: "monospace",
-            }}
-          >
-            每秒数1个需2700年
+            <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 6 }}>突触数量</div>
+            <AnimatedNumber frame={frame} value="100" unit="亿" color={THEME.pink} delay={48} size={40} />
           </div>
         </div>
-      </Sequence>
-      <Sequence from={FPS * 2} durationInFrames={FPS * 4}>
-        <NeuronAnimation />
-      </Sequence>
+      </div>
     </AbsoluteFill>
-  );
-};
-
-const NeuronAnimation: React.FC = () => {
-  const frame = useCurrentFrame();
-  const neurons = Array.from({ length: 15 }, (_, i) => ({
-    id: i,
-    x: 60 + (i * 17) % 30 + Math.sin(frame * 0.03 + i) * 8,
-    y: 40 + (i * 23) % 40 + Math.cos(frame * 0.03 + i) * 6,
-    size: 6 + (i % 4) * 3,
-  }));
-
-  return (
-    <svg
-      width="500"
-      height="400"
-      style={{ position: "absolute", top: "35%", right: "10%", zIndex: 10 }}
-    >
-      {neurons.map((n) => (
-        <g key={n.id}>
-          <circle
-            cx={`${n.x}%`}
-            cy={`${n.y}%`}
-            r={n.size + 4}
-            fill="none"
-            stroke={THEME.primary}
-            strokeWidth="1"
-            opacity={0.3 + 0.2 * Math.sin(frame * 0.05 + n.id)}
-          />
-          <circle
-            cx={`${n.x}%`}
-            cy={`${n.y}%`}
-            r={n.size}
-            fill={THEME.primary}
-            opacity={0.6 + 0.3 * Math.sin(frame * 0.05 + n.id)}
-            style={{ filter: `drop-shadow(0 0 ${n.size * 2}px ${THEME.primary})` }}
-          />
-        </g>
-      ))}
-      {neurons.map((n, i) => {
-        if (i < neurons.length - 1) {
-          const next = neurons[i + 1];
-          return (
-            <line
-              key={`line-${i}`}
-              x1={`${n.x}%`}
-              y1={`${n.y}%`}
-              x2={`${next.x}%`}
-              y2={`${next.y}%`}
-              stroke={THEME.secondary}
-              strokeWidth="1"
-              opacity={0.2 + 0.15 * Math.sin(frame * 0.04 + i)}
-              strokeDasharray="4 4"
-            />
-          );
-        }
-        return null;
-      })}
-    </svg>
   );
 };
 
 const EnergyScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const sub = SUB_SCENES[2];
   const glowIntensity = 0.5 + 0.5 * Math.sin(frame * 0.08);
 
   return (
     <AbsoluteFill>
-      <Sequence from={0} durationInFrames={FPS * 6}>
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.redBoxLeft.x,
+          top: 140,
+          width: LAYOUT.redBoxLeft.width,
+          zIndex: 20,
+        }}
+      >
+        <AnimatedRuleTag rule={sub.rule} frame={frame} delay={2} />
+        <AnimatedText frame={frame} text="20瓦能耗" color={THEME.text} size={68} delay={10} />
         <div
           style={{
-            position: "absolute",
-            top: "18%",
-            left: "50%",
-            transform: "translateX(-50%)",
+            marginTop: 20,
             textAlign: "center",
           }}
         >
           <div
             style={{
-              fontSize: 18,
-              color: THEME.primary,
-              fontFamily: "monospace",
-              letterSpacing: "0.2em",
-              marginBottom: 16,
-            }}
-          >
-            ENERGY CONSUMPTION
-          </div>
-          <div
-            style={{
-              fontSize: 96,
-              color: THEME.accent,
+              fontSize: 180,
               fontWeight: 800,
-              textShadow: `0 0 ${40 + glowIntensity * 40}px ${THEME.accent}`,
+              color: THEME.accent,
+              textShadow: `0 0 ${60 + glowIntensity * 80}px ${THEME.accent}80`,
+              lineHeight: 1,
+              opacity: spring({ frame: frame - 15, fps: FPS, config: { damping: 10 } }),
+              transform: `scale(${spring({ frame: frame - 15, fps: FPS, config: { damping: 10 } })})`,
             }}
           >
-            20<span style={{ fontSize: 48 }}>W</span>
+            20
+            <span style={{ fontSize: 80 }}>W</span>
           </div>
-          <div style={{ fontSize: 20, color: THEME.textSecondary, marginTop: 8 }}>
-            只够点亮一盏灯泡
+          <div style={{ fontSize: 22, color: THEME.textSecondary, marginTop: 12 }}>
+            大脑静息功耗
           </div>
         </div>
-      </Sequence>
-      <Sequence from={FPS} durationInFrames={FPS * 5}>
-        <LightBulbAnimation frame={frame} />
-      </Sequence>
-    </AbsoluteFill>
-  );
-};
+        <div style={{ marginTop: 24 }}>
+          <ListItem frame={frame} text="只够点亮一盏 20W 灯泡" delay={22} color={THEME.warning} />
+          <ListItem frame={frame} text="撑起思考·记忆·情绪" delay={32} />
+          <ListItem frame={frame} text="还有此刻的你" delay={42} />
+        </div>
+      </div>
 
-const LightBulbAnimation: React.FC<{ frame: number }> = ({ frame }) => {
-  const glow = 0.3 + 0.3 * Math.sin(frame * 0.1);
-
-  return (
-    <svg
-      width="200"
-      height="260"
-      style={{ position: "absolute", bottom: "25%", right: "20%", zIndex: 15 }}
-    >
-      <defs>
-        <radialGradient id="bulbGlow" cx="50%" cy="40%" r="50%">
-          <stop offset="0%" stopColor={THEME.accent} stopOpacity={0.8 + glow} />
-          <stop offset="50%" stopColor={THEME.warning} stopOpacity={0.4} />
-          <stop offset="100%" stopColor={THEME.dark} stopOpacity={0} />
-        </radialGradient>
-      </defs>
-      <circle cx="100" cy="80" r="80" fill="url(#bulbGlow)" />
-      <ellipse cx="100" cy="85" rx="35" ry="45" fill="none" stroke={THEME.accent} strokeWidth="2" opacity="0.8" />
-      <rect x="88" y="130" width="24" height="12" rx="2" fill={THEME.primary} opacity="0.6" />
-      <rect x="85" y="142" width="30" height="6" rx="1" fill={THEME.primary} opacity="0.5" />
-      <line x1="95" y1="160" x2="95" y2="180" stroke={THEME.border} strokeWidth="2" />
-      <line x1="105" y1="160" x2="105" y2="180" stroke={THEME.border} strokeWidth="2" />
-    </svg>
-  );
-};
-
-const FunctionScene: React.FC = () => {
-  const frame = useCurrentFrame();
-
-  const functions = [
-    { name: "思考", icon: "🧠", color: THEME.primary },
-    { name: "记忆", icon: "💾", color: THEME.secondary },
-    { name: "情绪", icon: "💭", color: THEME.pink },
-    { name: "感知", icon: "👁", color: THEME.accent },
-  ];
-
-  return (
-    <AbsoluteFill>
-      <Sequence from={0} durationInFrames={FPS * 6}>
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.redBoxRight.x,
+          top: 140,
+          width: LAYOUT.redBoxRight.width,
+          zIndex: 20,
+        }}
+      >
+        <AnimatedRuleTag rule="COMPARE" frame={frame} delay={20} color={THEME.accent} />
         <div
           style={{
-            position: "absolute",
-            top: "18%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            fontSize: 36,
-            color: THEME.text,
-            fontWeight: 700,
-            textShadow: `0 0 30px ${THEME.primary}40`,
+            background: `${THEME.card}75`,
+            border: `1px solid ${THEME.border}`,
+            borderRadius: 20,
+            padding: "28px 32px",
           }}
         >
-          这点能量支撑起一切
+          <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 20 }}>
+            ⚡ 能耗对比 (瓦特)
+          </div>
+          <AnimatedBar frame={frame} label="大脑" value={20} color={THEME.accent} delay={25} />
+          <AnimatedBar frame={frame} label="20W 灯泡" value={20} color={THEME.warning} delay={33} />
+          <AnimatedBar frame={frame} label="电脑" value={200} color={THEME.secondary} delay={41} />
+          <AnimatedBar frame={frame} label="手机充电" value={10} color={THEME.primary} delay={49} />
         </div>
-      </Sequence>
-      <Sequence from={FPS} durationInFrames={FPS * 5}>
         <div
           style={{
-            position: "absolute",
-            top: "40%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            display: "flex",
-            gap: 24,
+            background: `${THEME.card}70`,
+            border: `1px solid ${THEME.accent}30`,
+            borderRadius: 16,
+            padding: "24px 28px",
+            marginTop: 20,
           }}
         >
-          {functions.map((fn, i) => {
-            const opacity = interpolate(frame, [i * 8, i * 8 + 30], [0, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            });
-            const scale = interpolate(frame, [i * 8, i * 8 + 20], [0.8, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            });
-            return (
-              <div
-                key={i}
-                style={{
-                  width: 120,
-                  padding: "24px 16px",
-                  background: `${THEME.card}80`,
-                  border: `1px solid ${fn.color}40`,
-                  borderRadius: 14,
-                  textAlign: "center",
-                  opacity,
-                  transform: `scale(${scale})`,
-                }}
-              >
-                <div style={{ fontSize: 36, marginBottom: 8 }}>{fn.icon}</div>
-                <div style={{ fontSize: 18, color: fn.color, fontWeight: 600 }}>
-                  {fn.name}
-                </div>
-              </div>
-            );
-          })}
+          <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 10 }}>每日耗能</div>
+          <AnimatedNumber frame={frame} value="480" unit="Wh" color={THEME.accent} delay={60} size={52} />
         </div>
-      </Sequence>
+      </div>
     </AbsoluteFill>
   );
 };
 
 const LazyScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const sub = SUB_SCENES[3];
   const shake = Math.sin(frame * 0.2) * 3;
+  const system1 = interpolate(frame, [FPS * 2, FPS * 4], [0, 90], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const system2 = interpolate(frame, [FPS * 2, FPS * 4], [0, 10], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
     <AbsoluteFill>
-      <Sequence from={0} durationInFrames={FPS * 5}>
-        <div
-          style={{
-            position: "absolute",
-            top: "20%",
-            left: "50%",
-            transform: `translateX(-50%) translateX(${shake}px)`,
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              fontSize: 28,
-              color: THEME.warning,
-              fontFamily: "monospace",
-              letterSpacing: "0.15em",
-              marginBottom: 12,
-            }}
-          >
-            BRAIN HACK
-          </div>
-          <div
-            style={{
-              fontSize: 52,
-              color: THEME.text,
-              fontWeight: 700,
-              textShadow: `0 0 40px ${THEME.warning}60`,
-            }}
-          >
-            大脑特别会偷懒
-          </div>
-          <div style={{ fontSize: 18, color: THEME.textSecondary, marginTop: 16 }}>
-            90% 的决定靠直觉和习惯
-          </div>
-        </div>
-      </Sequence>
-      <Sequence from={FPS * 2} durationInFrames={FPS * 3}>
-        <div
-          style={{
-            position: "absolute",
-            bottom: "20%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            display: "flex",
-            gap: 16,
-          }}
-        >
-          <SystemLabel name="系统1 (直觉)" percentage={90} color={THEME.warning} />
-          <SystemLabel name="系统2 (理性)" percentage={10} color={THEME.primary} />
-        </div>
-      </Sequence>
-    </AbsoluteFill>
-  );
-};
-
-const SystemLabel: React.FC<{ name: string; percentage: number; color: string }> = ({
-  name,
-  percentage,
-  color,
-}) => {
-  return (
-    <div style={{ textAlign: "center", minWidth: 140 }}>
-      <div style={{ fontSize: 14, color: THEME.textSecondary, marginBottom: 8 }}>{name}</div>
       <div
         style={{
-          height: 60,
-          width: `${percentage}%`,
-          minWidth: 60,
-          background: `linear-gradient(180deg, ${color}, ${color}40)`,
-          borderRadius: 8,
-          display: "flex",
-          alignItems: "flex-end",
-          justifyContent: "center",
-          paddingBottom: 8,
-          boxShadow: `0 0 20px ${color}40`,
+          position: "absolute",
+          left: LAYOUT.redBoxLeft.x,
+          top: 140,
+          width: LAYOUT.redBoxLeft.width,
+          zIndex: 20,
         }}
       >
-        <span style={{ fontSize: 18, color: THEME.text, fontWeight: 700 }}>{percentage}%</span>
+        <AnimatedRuleTag rule={sub.rule} frame={frame} delay={2} color={THEME.warning} />
+        <div
+          style={{
+            opacity: spring({ frame: frame - 10, fps: FPS, config: { damping: 12 } }),
+            transform: `translateX(${shake}px)`,
+          }}
+        >
+          <AnimatedText frame={frame} text="大脑特别会偷懒" color={THEME.text} size={64} delay={12} />
+        </div>
+        <div style={{ marginTop: 24 }}>
+          <ListItem frame={frame} text="绝大多数决定没过大脑" color={THEME.warning} delay={22} />
+          <ListItem frame={frame} text="走的后台：习惯和直觉" color={THEME.warning} delay={30} />
+          <ListItem frame={frame} text="科学家称之为 系统1" color={THEME.warning} delay={38} />
+        </div>
       </div>
-    </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.redBoxRight.x,
+          top: 140,
+          width: LAYOUT.redBoxRight.width,
+          zIndex: 20,
+        }}
+      >
+        <AnimatedRuleTag rule="SYSTEM" frame={frame} delay={20} color={THEME.warning} />
+        <div
+          style={{
+            background: `${THEME.card}75`,
+            border: `1px solid ${THEME.border}`,
+            borderRadius: 20,
+            padding: "28px 32px",
+          }}
+        >
+          <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 20 }}>
+            决策系统分布
+          </div>
+          <AnimatedBar frame={frame} label="系统1 · 直觉" value={system1} color={THEME.warning} delay={25} />
+          <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 14 }}>快速·自动·无意识</div>
+          <AnimatedBar frame={frame} label="系统2 · 理性" value={system2} color={THEME.primary} delay={25} />
+          <div style={{ fontSize: 16, color: THEME.textMuted }}>缓慢·刻意·费精力</div>
+        </div>
+        <div
+          style={{
+            textAlign: "center",
+            marginTop: 24,
+          }}
+        >
+          <AnimatedNumber frame={frame} value="90%" color={THEME.warning} delay={45} size={80} />
+          <div style={{ fontSize: 22, color: THEME.textSecondary, marginTop: 8 }}>
+            的决定靠系统1
+          </div>
+        </div>
+      </div>
+    </AbsoluteFill>
   );
 };
 
 const OutroScene: React.FC = () => {
-  const opacity = useFadeIn(0, 40);
+  const frame = useCurrentFrame();
+  const fadeIn = spring({ frame, fps: FPS, config: { damping: 14 } });
+  const fadeOut = interpolate(frame, [FPS * 14, FPS * 17], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const glowPulse = 0.5 + 0.5 * Math.sin(frame * 0.06);
 
   return (
-    <AbsoluteFill>
-      <Sequence from={0} durationInFrames={FPS * 3}>
+    <AbsoluteFill style={{ opacity: fadeOut }}>
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.redBoxLeft.x,
+          top: 180,
+          width: LAYOUT.redBoxLeft.width,
+          zIndex: 20,
+          opacity: fadeIn,
+        }}
+      >
+        <AnimatedRuleTag rule="OUTRO" frame={frame} delay={2} />
+        <AnimatedText frame={frame} text="随身携带的宇宙" color={THEME.text} size={72} delay={10} />
+        <div style={{ marginTop: 20 }}>
+          <AnimatedText frame={frame} text="你恰恰是它的主人" color={THEME.primary} size={56} delay={20} />
+        </div>
+        <div style={{ marginTop: 30 }}>
+          <ListItem frame={frame} text="1.4 公斤 · 宇宙奇迹" delay={50} />
+          <ListItem frame={frame} text="860 亿 · 神经之海" delay={60} color={THEME.secondary} />
+          <ListItem frame={frame} text="20W · 点亮思考" delay={70} color={THEME.accent} />
+        </div>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.redBoxRight.x,
+          top: 140,
+          width: LAYOUT.redBoxRight.width,
+          zIndex: 20,
+        }}
+      >
         <div
           style={{
-            position: "absolute",
-            top: "30%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            textAlign: "center",
-            opacity,
+            display: "flex",
+            flexDirection: "column",
+            gap: 20,
           }}
         >
           <div
             style={{
-              fontSize: 48,
-              color: THEME.text,
-              fontWeight: 700,
-              textShadow: `0 0 50px ${THEME.primary}80`,
-              marginBottom: 16,
+              background: `${THEME.card}75`,
+              border: `1px solid ${THEME.primary}40`,
+              borderRadius: 16,
+              padding: "22px 28px",
+              opacity: spring({ frame: frame - 30, fps: FPS, config: { damping: 14 } }),
             }}
           >
-            随身携带的宇宙
+            <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 8 }}>WEIGHT</div>
+            <AnimatedNumber frame={frame} value="1.4" unit="KG" color={THEME.primary} delay={35} size={56} />
           </div>
-          <div style={{ fontSize: 20, color: THEME.primary, letterSpacing: "0.2em" }}>
-            YOU ARE THE MASTER
+          <div
+            style={{
+              background: `${THEME.card}75`,
+              border: `1px solid ${THEME.secondary}40`,
+              borderRadius: 16,
+              padding: "22px 28px",
+              opacity: spring({ frame: frame - 50, fps: FPS, config: { damping: 14 } }),
+            }}
+          >
+            <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 8 }}>NEURONS</div>
+            <AnimatedNumber frame={frame} value="860" unit="亿" color={THEME.secondary} delay={55} size={56} />
+          </div>
+          <div
+            style={{
+              background: `${THEME.card}75`,
+              border: `1px solid ${THEME.accent}40`,
+              borderRadius: 16,
+              padding: "22px 28px",
+              opacity: spring({ frame: frame - 70, fps: FPS, config: { damping: 14 } }),
+            }}
+          >
+            <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 8 }}>ENERGY</div>
+            <AnimatedNumber frame={frame} value="20" unit="W" color={THEME.accent} delay={75} size={56} />
+          </div>
+          <div
+            style={{
+              textAlign: "center",
+              marginTop: 16,
+              opacity: spring({ frame: frame - 100, fps: FPS, config: { damping: 14 } }),
+            }}
+          >
+            <div
+              style={{
+                fontSize: 24,
+                color: THEME.warning,
+                fontWeight: 600,
+                textShadow: `0 0 ${20 + glowPulse * 30}px ${THEME.warning}60`,
+              }}
+            >
+              它一直都在
+            </div>
           </div>
         </div>
-      </Sequence>
-      <Sequence from={0} durationInFrames={FPS * 3}>
-        <Lottie
-          animationData={starburstData}
-          loop
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const BottomBar: React.FC<{ frame: number }> = ({ frame }) => {
+  const subtitles = [
+    { start: 0, end: 196, text: "你有没有想过，我们头顶这个重约1.4公斤" },
+    { start: 196, end: 307, text: "摸起来像豆腐一样软的东西" },
+    { start: 307, end: 434, text: "竟是宇宙已知最复杂的结构" },
+    { start: 434, end: 578, text: "它由860亿个神经元组成" },
+    { start: 578, end: 713, text: "这个数字什么概念？如果每秒数一个" },
+    { start: 713, end: 844, text: "你需要数2700多年，够神奇的吧" },
+    { start: 844, end: 1035, text: "大脑每天消耗的能量，只够点亮一盏20瓦的灯泡" },
+    { start: 1035, end: 1099, text: "可就是这点能量" },
+    { start: 1099, end: 1231, text: "只撑起了你的思考、记忆、情绪" },
+    { start: 1231, end: 1339, text: "还有此刻正在读这段话的你" },
+    { start: 1339, end: 1401, text: "它还特别会偷懒" },
+    { start: 1401, end: 1482, text: "你做的绝大多数决定" },
+    { start: 1482, end: 1557, text: "其实根本没过大脑" },
+    { start: 1557, end: 1687, text: "而是走的后台系统习惯和直觉" },
+    { start: 1693, end: 1770, text: "科学家管这叫系统一" },
+    { start: 1770, end: 1894, text: "所以下次有人夸你做事不过脑子" },
+    { start: 1894, end: 1983, text: "你可以理直气壮地回他" },
+    { start: 1983, end: 2097, text: "正因为没过脑子，才这么高效" },
+    { start: 2097, end: 2224, text: "大脑是我们唯一随身携带的宇宙" },
+    { start: 2224, end: 2320, text: "而你恰恰是它的主人" },
+  ];
+
+  const current = subtitles.find((s) => frame >= s.start && frame < s.end);
+
+  const subtitleOpacity = current
+    ? interpolate(frame, [current.start, current.start + 12], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 0;
+
+  const progress = ((frame / TOTAL_FRAMES) * 100);
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: LAYOUT.blueBox.top,
+        width: CANVAS_WIDTH,
+        height: LAYOUT.blueBox.height + CANVAS_HEIGHT - (LAYOUT.blueBox.top + LAYOUT.blueBox.height),
+        zIndex: 80,
+        background: `linear-gradient(180deg, ${THEME.dark}00 0%, ${THEME.dark}90 15%, ${THEME.dark}95 50%, ${THEME.dark}98 100%)`,
+        pointerEvents: "none",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: 4,
+          background: `linear-gradient(90deg, ${THEME.primary}60, ${THEME.secondary}60, ${THEME.accent}60)`,
+          boxShadow: `0 0 16px ${THEME.primary}50`,
+        }}
+      />
+      {current && (
+        <div
           style={{
             position: "absolute",
-            top: "20%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: 200,
-            height: 200,
-            opacity: 0.6,
+            top: 20,
+            left: 150,
+            right: 150,
+            padding: "20px 50px",
+            background: `${THEME.dark}88`,
+            border: `1px solid ${THEME.border}`,
+            borderRadius: 16,
+            backdropFilter: "blur(12px)",
+            textAlign: "center",
+            opacity: subtitleOpacity,
+            boxShadow: `0 0 40px ${THEME.primary}15`,
+          }}
+        >
+          <span
+            style={{
+              color: THEME.text,
+              fontSize: 38,
+              letterSpacing: "0.03em",
+              fontWeight: 500,
+            }}
+          >
+            {current.text}
+          </span>
+        </div>
+      )}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 20,
+          left: 60,
+          right: 60,
+          height: 4,
+          backgroundColor: `${THEME.border}`,
+          borderRadius: 2,
+        }}
+      >
+        <div
+          style={{
+            width: `${Math.min(progress, 100)}%`,
+            height: "100%",
+            background: `linear-gradient(90deg, ${THEME.primary}, ${THEME.secondary}, ${THEME.accent})`,
+            borderRadius: 2,
+            boxShadow: `0 0 16px ${THEME.primary}80`,
           }}
         />
-      </Sequence>
-    </AbsoluteFill>
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          bottom: 36,
+          right: 60,
+          fontSize: 18,
+          fontFamily: "monospace",
+          color: THEME.textMuted,
+        }}
+      >
+        {String(Math.floor(frame / FPS)).padStart(2, "0")}:{String(frame % FPS).padStart(2, "0")} / {String(Math.floor(TOTAL_FRAMES / FPS)).padStart(2, "0")}:00
+      </div>
+    </div>
   );
 };
 
@@ -780,145 +1084,71 @@ const TechHUD: React.FC<{ frame: number }> = ({ frame }) => {
       <div
         style={{
           position: "absolute",
-          top: 30,
-          left: 30,
-          width: 50,
-          height: 50,
-          borderLeft: `2px solid ${THEME.primary}`,
-          borderTop: `2px solid ${THEME.primary}`,
+          top: 20,
+          left: 20,
+          width: 60,
+          height: 60,
+          borderLeft: `3px solid ${THEME.primary}`,
+          borderTop: `3px solid ${THEME.primary}`,
           zIndex: 100,
         }}
       />
       <div
         style={{
           position: "absolute",
-          top: 30,
-          right: 30,
-          width: 50,
-          height: 50,
-          borderRight: `2px solid ${THEME.primary}`,
-          borderTop: `2px solid ${THEME.primary}`,
+          top: 20,
+          right: 20,
+          width: 60,
+          height: 60,
+          borderRight: `3px solid ${THEME.primary}`,
+          borderTop: `3px solid ${THEME.primary}`,
           zIndex: 100,
         }}
       />
       <div
         style={{
           position: "absolute",
-          top: 40,
-          left: 90,
-          color: THEME.primary,
-          fontSize: 12,
+          top: 28,
+          left: "50%",
+          transform: "translateX(-50%)",
+          fontSize: 20,
           fontFamily: "monospace",
-          letterSpacing: "0.15em",
+          color: THEME.primary,
+          letterSpacing: "0.25em",
+          padding: "8px 28px",
+          background: `${THEME.dark}70`,
+          border: `1px solid ${THEME.primary}40`,
+          borderRadius: 6,
           zIndex: 100,
         }}
       >
-        BRAIN RESEARCH v2.0
+        BRAIN FACTS
       </div>
       <div
         style={{
           position: "absolute",
-          top: 40,
+          top: 32,
           right: 90,
           display: "flex",
           alignItems: "center",
-          gap: 10,
+          gap: 16,
           zIndex: 100,
         }}
       >
         <div
           style={{
-            width: 6 + pulse * 3,
-            height: 6 + pulse * 3,
+            width: 8 + pulse * 4,
+            height: 8 + pulse * 4,
             borderRadius: "50%",
             backgroundColor: THEME.accent,
-            boxShadow: `0 0 8px ${THEME.accent}`,
+            boxShadow: `0 0 16px ${THEME.accent}`,
           }}
         />
-        <span style={{ color: THEME.primary, fontSize: 12, fontFamily: "monospace" }}>
+        <span style={{ color: THEME.primary, fontSize: 18, fontFamily: "monospace" }}>
           {String(Math.floor(timeSeconds / 60)).padStart(2, "0")}:
           {String(timeSeconds % 60).padStart(2, "0")}
         </span>
       </div>
     </>
-  );
-};
-
-const SubtitleBar: React.FC<{ frame: number }> = ({ frame }) => {
-  const subtitles = [
-    { start: 0, end: 120, text: "我们头顶这个重约1.4公斤" },
-    { start: 120, end: 240, text: "宇宙中已知最复杂的结构" },
-    { start: 240, end: 360, text: "由860亿个神经元组成" },
-    { start: 360, end: 450, text: "大脑只消耗20瓦能量" },
-    { start: 450, end: 540, text: "支撑思考、记忆、情绪" },
-    { start: 540, end: 660, text: "大脑特别会偷懒" },
-    { start: 660, end: 900, text: "随身携带的宇宙" },
-  ];
-
-  const current = subtitles.find((s) => frame >= s.start && frame < s.end);
-  if (!current) return null;
-
-  const opacity = interpolate(
-    frame,
-    [current.start, current.start + 12],
-    [0, 1],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
-  );
-
-  return (
-    <div
-      style={{
-        position: "absolute",
-        bottom: 90,
-        left: "50%",
-        transform: "translateX(-50%)",
-        padding: "10px 28px",
-        background: `${THEME.dark}90`,
-        border: `1px solid ${THEME.border}`,
-        borderRadius: 8,
-        backdropFilter: "blur(10px)",
-        zIndex: 90,
-        opacity,
-      }}
-    >
-      <span
-        style={{
-          color: THEME.text,
-          fontSize: 20,
-          letterSpacing: "0.03em",
-        }}
-      >
-        {current.text}
-      </span>
-    </div>
-  );
-};
-
-const ProgressBar: React.FC<{ frame: number }> = ({ frame }) => {
-  const { durationInFrames } = useVideoConfig();
-  const progress = (frame / durationInFrames) * 100;
-
-  return (
-    <div
-      style={{
-        position: "absolute",
-        bottom: 40,
-        left: 40,
-        right: 40,
-        height: 2,
-        backgroundColor: `${THEME.border}`,
-        borderRadius: 1,
-        zIndex: 90,
-      }}
-    >
-      <div
-        style={{
-          width: `${Math.min(progress, 100)}%`,
-          height: "100%",
-          background: `linear-gradient(90deg, ${THEME.primary}, ${THEME.secondary}, ${THEME.accent})`,
-          borderRadius: 1,
-        }}
-      />
-    </div>
   );
 };

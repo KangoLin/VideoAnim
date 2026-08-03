@@ -1,0 +1,25 @@
+{
+  "name": "llm-principle-video",
+  "version": "1.0.0",
+  "description": "LLM原理讲解视频 - 婴儿讲解大语言模型工作原理",
+  "scripts": {
+    "dev": "hyperframes studio",
+    "check": "hyperframes check",
+    "render": "hyperframes render",
+    "preview": "hyperframes preview"
+  },
+  "dependencies": {
+    "hyperframes": "^0.7.80"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0"
+  },
+  "keywords": [
+    "hyperframes",
+    "video",
+    "llm",
+    "animation"
+  ],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,38 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Microsoft YaHei,48,&H00FFFFFF,&H0000FFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,3,0,2,40,40,80,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+
+Dialogue: 0,0:00:00.56,0:00:02.12,Default,,0,0,0,,你有没有想过，
+Dialogue: 0,0:00:02.56,0:00:06.26,Default,,0,0,0,,我们头顶这个重约1.4公斤的东西，
+Dialogue: 0,0:00:06.68,0:00:10.04,Default,,0,0,0,,摸起来像果冻一样软，
+Dialogue: 0,0:00:10.54,0:00:14.22,Default,,0,0,0,,竟是宇宙中已知最复杂的结构，
+Dialogue: 0,0:00:14.64,0:00:18.98,Default,,0,0,0,,它由约860亿个神经元组成。
+Dialogue: 0,0:00:19.50,0:00:21.36,Default,,0,0,0,,这个数字什么概念？
+Dialogue: 0,0:00:21.80,0:00:23.44,Default,,0,0,0,,如果每秒数一个，
+Dialogue: 0,0:00:23.96,0:00:26.48,Default,,0,0,0,,你需要数2700多年。
+Dialogue: 0,0:00:26.48,0:00:27.84,Default,,0,0,0,,更神奇的是，
+Dialogue: 0,0:00:28.48,0:00:31.04,Default,,0,0,0,,大脑每天消耗的能量，
+Dialogue: 0,0:00:31.10,0:00:34.22,Default,,0,0,0,,只够点亮一盏20瓦的灯泡。
+Dialogue: 0,0:00:34.66,0:00:36.42,Default,,0,0,0,,可就是这点能量，
+Dialogue: 0,0:00:36.84,0:00:40.78,Default,,0,0,0,,支撑起了你的思考、记忆、情绪，
+Dialogue: 0,0:00:41.24,0:00:44.36,Default,,0,0,0,,还有此刻正在读这段话的你。
+Dialogue: 0,0:00:44.84,0:00:46.48,Default,,0,0,0,,它，还特别会偷懒。
+Dialogue: 0,0:00:46.92,0:00:49.10,Default,,0,0,0,,你做的绝大多数决定，
+Dialogue: 0,0:00:49.68,0:00:51.58,Default,,0,0,0,,其实根本没过大脑，
+Dialogue: 0,0:00:52.22,0:00:55.88,Default,,0,0,0,,走的是后台系统，习惯和直觉。
+Dialogue: 0,0:00:55.88,0:00:58.74,Default,,0,0,0,,科学家管这叫“系统一”。
+Dialogue: 0,0:00:59.12,0:01:02.90,Default,,0,0,0,,所以下次有人夸你做事不过脑子，
+Dialogue: 0,0:01:03.34,0:01:05.82,Default,,0,0,0,,你可以理直气壮地回他：
+Dialogue: 0,0:01:06.32,0:01:09.64,Default,,0,0,0,,“正因为过了脑子，才这么高效。”
+Dialogue: 0,0:01:10.14,0:01:13.86,Default,,0,0,0,,大脑是我们唯一随身携带的宇宙，
+Dialogue: 0,0:01:14.46,0:01:17.08,Default,,0,0,0,,而你，恰恰是它的主人。
