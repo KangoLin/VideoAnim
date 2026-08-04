@@ -1,28 +1,22 @@
-import React, { useRef } from "react";
+import React from "react";
 import {
   AbsoluteFill,
   Sequence,
   useCurrentFrame,
-  useVideoConfig,
   interpolate,
-  spring,
   Video,
   Audio,
   staticFile,
 } from "remotion";
 
 const THEME = {
-  primary: "#00F5FF",
-  secondary: "#BD00FF",
-  accent: "#00FF88",
-  warning: "#FFB800",
-  pink: "#FF6B9D",
-  dark: "#0a0a0f",
-  card: "#111118",
-  border: "#1a1a2e",
+  primary: "#FFFFFF",
+  accent: "#333333",
   text: "#FFFFFF",
-  textSecondary: "rgba(255,255,255,0.7)",
-  textMuted: "rgba(255,255,255,0.5)",
+  textSecondary: "rgba(255,255,255,0.8)",
+  textMuted: "rgba(255,255,255,0.6)",
+  line: "rgba(255,255,255,0.3)",
+  dark: "#000000",
 };
 
 const FPS = 30;
@@ -37,24 +31,20 @@ const LAYOUT = {
 } as const;
 
 const SUB_SCENES = [
-  { id: "intro", from: 0, duration: 15, rule: "RULE 01", title: "宇宙最复杂", subtitle: "的结构" },
-  { id: "neuron", from: 15, duration: 13, rule: "RULE 02", title: "860亿神经元", subtitle: "2700年才数完" },
-  { id: "energy", from: 28, duration: 17, rule: "RULE 03", title: "20瓦能耗", subtitle: "只够点亮一个灯泡" },
-  { id: "lazy", from: 45, duration: 14, rule: "RULE 04", title: "大脑偷懒", subtitle: "90%决定靠系统1" },
+  { id: "intro", from: 0, duration: 15, rule: "01", title: "宇宙最复杂", subtitle: "的结构" },
+  { id: "neuron", from: 15, duration: 13, rule: "02", title: "860亿神经元", subtitle: "2700年才数完" },
+  { id: "energy", from: 28, duration: 17, rule: "03", title: "20瓦能耗", subtitle: "只够点亮一个灯泡" },
+  { id: "lazy", from: 45, duration: 14, rule: "04", title: "大脑偷懒", subtitle: "90%决定靠系统1" },
 ];
 
 export const BrainTechComposition: React.FC = () => {
-  const frame = useCurrentFrame();
-
   return (
     <AbsoluteFill>
       <FullVideo />
       <FullAudio />
-      <VideoOverlayMasks frame={frame} />
-      <SidebarAnimations frame={frame} />
+      <BackgroundFade />
       <MainContent />
-      <BottomBar frame={frame} />
-      <TechHUD frame={frame} />
+      <BottomBar />
     </AbsoluteFill>
   );
 };
@@ -83,186 +73,23 @@ const FullAudio: React.FC = () => {
   );
 };
 
-const VideoOverlayMasks: React.FC<{ frame: number }> = ({ frame }) => {
-  return (
-    <>
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: `linear-gradient(180deg, 
-            rgba(10,10,15,0.3) 0%, 
-            rgba(10,10,15,0.1) 20%, 
-            rgba(10,10,15,0) 40%, 
-            rgba(10,10,15,0) 60%, 
-            rgba(10,10,15,0.5) 85%, 
-            rgba(10,10,15,0.85) 100%)`,
-          zIndex: 1,
-          pointerEvents: "none",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: 500,
-          height: CANVAS_HEIGHT,
-          background: `linear-gradient(90deg, rgba(10,10,15,0.7) 0%, rgba(10,10,15,0.3) 60%, transparent 100%)`,
-          zIndex: 2,
-          pointerEvents: "none",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          right: 0,
-          top: 0,
-          width: 500,
-          height: CANVAS_HEIGHT,
-          background: `linear-gradient(270deg, rgba(10,10,15,0.7) 0%, rgba(10,10,15,0.3) 60%, transparent 100%)`,
-          zIndex: 2,
-          pointerEvents: "none",
-        }}
-      />
-    </>
-  );
-};
-
-const SidebarAnimations: React.FC<{ frame: number }> = ({ frame }) => {
-  return (
-    <>
-      <LeftSidebarDecor frame={frame} />
-      <RightSidebarDecor frame={frame} />
-    </>
-  );
-};
-
-const LeftSidebarDecor: React.FC<{ frame: number }> = ({ frame }) => {
-  const glow = 0.5 + 0.5 * Math.sin(frame * 0.05);
-  const lines = Array.from({ length: 8 }, (_, i) => ({
-    y: 150 + i * 110,
-    progress: ((frame * 0.4 + i * 35) % 100) / 100,
-    i,
-  }));
-
+const BackgroundFade: React.FC = () => {
   return (
     <div
       style={{
         position: "absolute",
-        left: 0,
-        top: 0,
-        width: 500,
-        height: CANVAS_HEIGHT,
-        zIndex: 5,
+        inset: 0,
+        background: `linear-gradient(180deg, 
+          rgba(0,0,0,0.2) 0%, 
+          rgba(0,0,0,0) 30%, 
+          rgba(0,0,0,0) 50%, 
+          rgba(0,0,0,0) 70%, 
+          rgba(0,0,0,0.6) 90%, 
+          rgba(0,0,0,0.85) 100%)`,
+        zIndex: 1,
         pointerEvents: "none",
       }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          left: 30,
-          top: 100,
-          width: 3,
-          height: CANVAS_HEIGHT - 200,
-          background: `linear-gradient(180deg, transparent, ${THEME.primary}60, ${THEME.primary}30, transparent)`,
-          boxShadow: `0 0 30px ${THEME.primary}30`,
-        }}
-      />
-      {lines.map(({ y, progress, i }) => {
-        const opacity = 0.3 + 0.3 * Math.sin(frame * 0.08 + i);
-        return (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: 30,
-              top: y,
-              width: 50 + progress * 300,
-              height: 2,
-              background: `linear-gradient(90deg, ${THEME.primary}, transparent)`,
-              opacity,
-              boxShadow: `0 0 5px ${THEME.primary}50`,
-            }}
-          />
-        );
-      })}
-      {[0, 90, 180, 270].map((angle) => {
-        const rad = (angle * Math.PI) / 180;
-        const r = 80 + glow * 40;
-        const cx = 30 + Math.cos(rad) * r;
-        const cy = CANVAS_HEIGHT / 2 + Math.sin(rad) * r;
-        return (
-          <div
-            key={angle}
-            style={{
-              position: "absolute",
-              left: cx - 5,
-              top: cy - 5,
-              width: 10,
-              height: 10,
-              borderRadius: "50%",
-              background: THEME.primary,
-              opacity: 0.4 + glow * 0.4,
-              boxShadow: `0 0 16px ${THEME.primary}`,
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-};
-
-const RightSidebarDecor: React.FC<{ frame: number }> = ({ frame }) => {
-  const glow = 0.5 + 0.5 * Math.sin(frame * 0.05);
-  const lines = Array.from({ length: 8 }, (_, i) => ({
-    y: 150 + i * 110,
-    progress: ((frame * 0.4 + i * 35) % 100) / 100,
-    i,
-  }));
-
-  return (
-    <div
-      style={{
-        position: "absolute",
-        right: 0,
-        top: 0,
-        width: 500,
-        height: CANVAS_HEIGHT,
-        zIndex: 5,
-        pointerEvents: "none",
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          right: 30,
-          top: 100,
-          width: 3,
-          height: CANVAS_HEIGHT - 200,
-          background: `linear-gradient(180deg, transparent, ${THEME.secondary}60, ${THEME.secondary}30, transparent)`,
-          boxShadow: `0 0 30px ${THEME.secondary}30`,
-        }}
-      />
-      {lines.map(({ y, progress, i }) => {
-        const opacity = 0.3 + 0.3 * Math.sin(frame * 0.08 + i);
-        return (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              right: 30,
-              top: y,
-              width: 50 + progress * 300,
-              height: 2,
-              background: `linear-gradient(270deg, ${THEME.secondary}, transparent)`,
-              opacity,
-              boxShadow: `0 0 5px ${THEME.secondary}50`,
-            }}
-          />
-        );
-      })}
-    </div>
+    />
   );
 };
 
@@ -284,85 +111,83 @@ const MainContent: React.FC = () => {
   );
 };
 
-const AnimatedRuleTag: React.FC<{ rule: string; frame: number; delay?: number; color?: string }> = ({
-  rule,
+const FadeIn: React.FC<{ frame: number; delay?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({
   frame,
   delay = 0,
-  color = THEME.primary,
+  children,
+  style,
 }) => {
-  const springIn = spring({ frame: frame - delay, fps: FPS, config: { damping: 14 } });
-  const glowPulse = 0.5 + 0.5 * Math.sin(frame * 0.1);
+  const opacity = interpolate(frame, [delay, delay + 20], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const translateY = interpolate(frame, [delay, delay + 20], [20, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
-    <div
-      style={{
-        opacity: springIn,
-        transform: `translateY(${(1 - springIn) * -30}px)`,
-        marginBottom: 24,
-      }}
-    >
-      <div
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 14,
-          padding: "10px 24px",
-          background: `${THEME.dark}85`,
-          border: `1px solid ${color}60`,
-          borderRadius: 6,
-          fontSize: 22,
-          fontFamily: "monospace",
-          color,
-          letterSpacing: "0.2em",
-          boxShadow: `0 0 ${12 + glowPulse * 16}px ${color}30`,
-        }}
-      >
-        <span
-          style={{
-            width: 10,
-            height: 10,
-            background: color,
-            borderRadius: "50%",
-            boxShadow: `0 0 10px ${color}`,
-          }}
-        />
-        {rule}
-      </div>
+    <div style={{ opacity, transform: `translateY(${translateY}px)`, ...style }}>
+      {children}
     </div>
   );
 };
 
-const AnimatedNumber: React.FC<{
-  frame: number;
-  value: string;
-  unit?: string;
-  color: string;
-  delay?: number;
-  size?: number;
-}> = ({ frame, value, unit, color, delay = 10, size = 100 }) => {
-  const springIn = spring({ frame: frame - delay, fps: FPS, config: { damping: 12 } });
-  const glow = 0.5 + 0.5 * Math.sin(frame * 0.08);
+const MinRuleTag: React.FC<{ rule: string; frame: number; delay?: number }> = ({
+  rule,
+  frame,
+  delay = 0,
+}) => {
+  const opacity = interpolate(frame, [delay, delay + 15], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
     <div
       style={{
-        opacity: springIn,
-        transform: `translateY(${(1 - springIn) * 40}px) scale(${0.7 + springIn * 0.3})`,
+        opacity,
+        marginBottom: 32,
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
       }}
     >
-      <span
-        style={{
-          fontSize: size,
-          fontWeight: 800,
-          color,
-          textShadow: `0 0 ${40 + glow * 60}px ${color}80`,
-          lineHeight: 1,
-        }}
-      >
+      <div style={{ width: 24, height: 1, background: THEME.line }} />
+      <span style={{ fontSize: 14, color: THEME.textMuted, letterSpacing: "0.1em" }}>
+        {rule}
+      </span>
+    </div>
+  );
+};
+
+const MinNumber: React.FC<{
+  frame: number;
+  value: string;
+  unit?: string;
+  color?: string;
+  delay?: number;
+  size?: number;
+}> = ({ frame, value, unit, color = THEME.text, delay = 10, size = 80 }) => {
+  const opacity = interpolate(frame, [delay, delay + 25], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  return (
+    <div
+      style={{
+        opacity,
+        display: "flex",
+        alignItems: "baseline",
+        gap: 8,
+      }}
+    >
+      <span style={{ fontSize: size, fontWeight: 300, color, lineHeight: 1 }}>
         {value}
       </span>
       {unit && (
-        <span style={{ fontSize: size * 0.5, color, fontWeight: 600, marginLeft: 6 }}>
+        <span style={{ fontSize: size * 0.4, color: THEME.textSecondary }}>
           {unit}
         </span>
       )}
@@ -370,70 +195,33 @@ const AnimatedNumber: React.FC<{
   );
 };
 
-const AnimatedText: React.FC<{
-  frame: number;
-  text: string;
-  color?: string;
-  size?: number;
-  delay?: number;
-  align?: "left" | "right";
-}> = ({ frame, text, color = THEME.text, size = 52, delay = 15, align = "left" }) => {
-  const springIn = spring({ frame: frame - delay, fps: FPS, config: { damping: 12 } });
-  const glow = 0.5 + 0.5 * Math.sin(frame * 0.06);
-
-  return (
-    <div
-      style={{
-        opacity: springIn,
-        transform: `translateY(${(1 - springIn) * 30}px)`,
-        textAlign: align,
-      }}
-    >
-      <span
-        style={{
-          fontSize: size,
-          color,
-          fontWeight: 700,
-          lineHeight: 1.2,
-          textShadow: `0 0 ${30 + glow * 40}px ${color}60`,
-        }}
-      >
-        {text}
-      </span>
-    </div>
-  );
-};
-
-const AnimatedBar: React.FC<{
+const MinBar: React.FC<{
   frame: number;
   label: string;
   value: number;
   max?: number;
-  color: string;
+  color?: string;
   delay?: number;
-}> = ({ frame, label, value, max = 100, color, delay = 20 }) => {
+}> = ({ frame, label, value, max = 100, color = THEME.text, delay = 20 }) => {
   const progress = interpolate(frame, [delay, delay + 30], [0, (value / max) * 100], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const glow = 0.5 + 0.5 * Math.sin(frame * 0.1);
 
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div style={{ marginBottom: 20 }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-        <span style={{ fontSize: 20, color: THEME.textSecondary }}>{label}</span>
-        <span style={{ fontSize: 22, color: THEME.text, fontWeight: 600 }}>
+        <span style={{ fontSize: 16, color: THEME.textSecondary }}>{label}</span>
+        <span style={{ fontSize: 16, color: THEME.text }}>
           {Math.round(progress)}%
         </span>
       </div>
-      <div style={{ height: 22, background: `${THEME.border}80`, borderRadius: 11, overflow: "hidden" }}>
+      <div style={{ height: 2, background: THEME.line }}>
         <div
           style={{
             width: `${progress}%`,
             height: "100%",
-            background: `linear-gradient(90deg, ${color}60, ${color})`,
-            borderRadius: 11,
-            boxShadow: `0 0 ${10 + glow * 14}px ${color}60`,
+            background: color,
           }}
         />
       </div>
@@ -441,36 +229,30 @@ const AnimatedBar: React.FC<{
   );
 };
 
-const ListItem: React.FC<{
+const MinListItem: React.FC<{
   frame: number;
   text: string;
   color?: string;
   delay?: number;
-}> = ({ frame, text, color = THEME.primary, delay = 25 }) => {
-  const springIn = spring({ frame: frame - delay, fps: FPS, config: { damping: 14 } });
+}> = ({ frame, text, color = THEME.text, delay = 25 }) => {
+  const opacity = interpolate(frame, [delay, delay + 15], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
   return (
     <div
       style={{
-        opacity: springIn,
-        transform: `translateY(${(1 - springIn) * 20}px)`,
-        display: "flex",
-        alignItems: "flex-start",
-        gap: 14,
-        marginBottom: 16,
+        opacity,
+        marginBottom: 20,
+        paddingBottom: 16,
+        borderBottom: `1px solid ${THEME.line}`,
+        fontSize: 20,
+        color: THEME.textSecondary,
+        lineHeight: 1.5,
       }}
     >
-      <div
-        style={{
-          width: 8,
-          height: 8,
-          background: color,
-          borderRadius: "50%",
-          marginTop: 10,
-          boxShadow: `0 0 8px ${color}`,
-          flexShrink: 0,
-        }}
-      />
-      <span style={{ fontSize: 22, color: THEME.textSecondary, lineHeight: 1.4 }}>{text}</span>
+      {text}
     </div>
   );
 };
@@ -485,18 +267,25 @@ const IntroScene: React.FC = () => {
         style={{
           position: "absolute",
           left: LAYOUT.redBoxLeft.x,
-          top: 140,
+          top: 180,
           width: LAYOUT.redBoxLeft.width,
           zIndex: 20,
         }}
       >
-        <AnimatedRuleTag rule={sub.rule} frame={frame} delay={2} />
-        <AnimatedText frame={frame} text="宇宙最复杂" color={THEME.text} size={80} delay={8} />
-        <AnimatedText frame={frame} text="的结构" color={THEME.text} size={80} delay={14} />
-        <div style={{ marginTop: 30 }}>
-          <ListItem frame={frame} text="1.4 公斤 · 豆腐般柔软" delay={20} />
-          <ListItem frame={frame} text="860 亿个神经元" delay={30} />
-          <ListItem frame={frame} text="每秒数一个需 2700 年" delay={40} />
+        <MinRuleTag rule={sub.rule} frame={frame} delay={2} />
+        <FadeIn frame={frame} delay={8}>
+          <div style={{ fontSize: 72, fontWeight: 300, color: THEME.text, lineHeight: 1.1 }}>
+            宇宙最复杂
+          </div>
+        </FadeIn>
+        <FadeIn frame={frame} delay={14}>
+          <div style={{ fontSize: 72, fontWeight: 300, color: THEME.text, lineHeight: 1.1 }}>
+            的结构
+          </div>
+        </FadeIn>
+        <div style={{ marginTop: 40 }}>
+          <MinListItem frame={frame} text="重约 1.4 公斤，豆腐般柔软" delay={22} />
+          <MinListItem frame={frame} text="却是宇宙已知最复杂的结构" delay={34} />
         </div>
       </div>
 
@@ -504,59 +293,24 @@ const IntroScene: React.FC = () => {
         style={{
           position: "absolute",
           left: LAYOUT.redBoxRight.x,
-          top: 160,
+          top: 200,
           width: LAYOUT.redBoxRight.width,
           zIndex: 20,
         }}
       >
-        <AnimatedRuleTag rule="SPEC" frame={frame} delay={25} color={THEME.secondary} />
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 24,
-          }}
-        >
-          <div
-            style={{
-              background: `${THEME.card}70`,
-              border: `1px solid ${THEME.primary}40`,
-              borderRadius: 16,
-              padding: "28px 32px",
-            }}
-          >
-            <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 14 }}>
-              BRAIN WEIGHT
-            </div>
-            <AnimatedNumber frame={frame} value="1.4" unit="KG" color={THEME.primary} delay={30} size={72} />
+        <FadeIn frame={frame} delay={25}>
+          <div style={{ fontSize: 14, color: THEME.textMuted, marginBottom: 12, letterSpacing: "0.1em" }}>
+            WEIGHT
           </div>
-          <div
-            style={{
-              background: `${THEME.card}70`,
-              border: `1px solid ${THEME.secondary}40`,
-              borderRadius: 16,
-              padding: "28px 32px",
-            }}
-          >
-            <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 14 }}>
-              NEURONS
-            </div>
-            <AnimatedNumber frame={frame} value="860" unit="亿" color={THEME.secondary} delay={40} size={72} />
+        </FadeIn>
+        <MinNumber frame={frame} value="1.4" unit="KG" delay={30} size={96} />
+        <div style={{ marginTop: 40, height: 1, background: THEME.line }} />
+        <FadeIn frame={frame} delay={50}>
+          <div style={{ marginTop: 32, fontSize: 18, color: THEME.textSecondary, lineHeight: 1.6 }}>
+            但这个柔软的器官里<br />
+            藏着 <span style={{ color: THEME.text, fontWeight: 500 }}>860 亿</span> 个神经元
           </div>
-          <div
-            style={{
-              background: `${THEME.card}70`,
-              border: `1px solid ${THEME.accent}40`,
-              borderRadius: 16,
-              padding: "28px 32px",
-            }}
-          >
-            <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 14 }}>
-              COUNTING TIME
-            </div>
-            <AnimatedNumber frame={frame} value="2700" unit="年" color={THEME.accent} delay={50} size={72} />
-          </div>
-        </div>
+        </FadeIn>
       </div>
     </AbsoluteFill>
   );
@@ -565,7 +319,7 @@ const IntroScene: React.FC = () => {
 const NeuronScene: React.FC = () => {
   const frame = useCurrentFrame();
   const sub = SUB_SCENES[1];
-  const countAnimation = interpolate(frame, [0, FPS * 3], [0, 86], {
+  const countAnimation = interpolate(frame, [0, FPS * 3], [0, 860], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -576,17 +330,21 @@ const NeuronScene: React.FC = () => {
         style={{
           position: "absolute",
           left: LAYOUT.redBoxLeft.x,
-          top: 140,
+          top: 180,
           width: LAYOUT.redBoxLeft.width,
           zIndex: 20,
         }}
       >
-        <AnimatedRuleTag rule={sub.rule} frame={frame} delay={2} />
-        <AnimatedText frame={frame} text={sub.title} color={THEME.primary} size={68} delay={10} />
-        <div style={{ marginTop: 24 }}>
-          <ListItem frame={frame} text="每个神经元约100亿突触" delay={20} />
-          <ListItem frame={frame} text="每秒数百万次连接" delay={28} />
-          <ListItem frame={frame} text="信号以电脉冲传递" delay={36} />
+        <MinRuleTag rule={sub.rule} frame={frame} delay={2} />
+        <FadeIn frame={frame} delay={10}>
+          <div style={{ fontSize: 60, fontWeight: 300, color: THEME.text, lineHeight: 1.1 }}>
+            860亿神经元
+          </div>
+        </FadeIn>
+        <div style={{ marginTop: 32 }}>
+          <MinListItem frame={frame} text="每个神经元约 100 亿突触" delay={18} />
+          <MinListItem frame={frame} text="每秒数百万次信号连接" delay={28} />
+          <MinListItem frame={frame} text="电脉冲以 430 km/h 传递" delay={38} />
         </div>
       </div>
 
@@ -594,71 +352,40 @@ const NeuronScene: React.FC = () => {
         style={{
           position: "absolute",
           left: LAYOUT.redBoxRight.x,
-          top: 140,
+          top: 180,
           width: LAYOUT.redBoxRight.width,
           zIndex: 20,
         }}
       >
-        <div
-          style={{
-            background: `${THEME.card}75`,
-            border: `1px solid ${THEME.primary}50`,
-            borderRadius: 20,
-            padding: "28px 32px",
-            marginBottom: 24,
-            boxShadow: `0 0 40px ${THEME.primary}20`,
-          }}
-        >
-          <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 16 }}>
-            神经元总数
+        <FadeIn frame={frame} delay={3}>
+          <div style={{ fontSize: 14, color: THEME.textMuted, marginBottom: 16, letterSpacing: "0.1em" }}>
+            NEURON COUNT
           </div>
-          <AnimatedNumber frame={frame} value={String(Math.round(countAnimation))} unit="亿" color={THEME.primary} delay={5} size={96} />
+        </FadeIn>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
+          <MinNumber frame={frame} value={String(Math.round(countAnimation))} delay={5} size={112} />
+          <span style={{ fontSize: 48, color: THEME.text }}>亿</span>
         </div>
-
-        <div
-          style={{
-            background: `${THEME.card}70`,
-            border: `1px solid ${THEME.border}`,
-            borderRadius: 18,
-            padding: "24px 28px",
-            marginBottom: 18,
-          }}
-        >
-          <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 18 }}>
-            如果每秒数一个
+        <FadeIn frame={frame} delay={10}>
+          <div style={{ fontSize: 18, color: THEME.textSecondary, marginTop: 8 }}>
+            个神经元
           </div>
-          <AnimatedNumber frame={frame} value="2700" unit="年" color={THEME.warning} delay={30} size={68} />
-        </div>
+        </FadeIn>
 
-        <div
-          style={{
-            display: "flex",
-            gap: 16,
-          }}
-        >
-          <div
-            style={{
-              flex: 1,
-              background: `${THEME.card}70`,
-              border: `1px solid ${THEME.accent}30`,
-              borderRadius: 16,
-              padding: "20px 22px",
-            }}
-          >
-            <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 6 }}>信号速度</div>
-            <AnimatedNumber frame={frame} value="430" unit="km/h" color={THEME.accent} delay={40} size={40} />
+        <div style={{ marginTop: 40, height: 1, background: THEME.line }} />
+
+        <div style={{ display: "flex", gap: 40, marginTop: 32 }}>
+          <div>
+            <FadeIn frame={frame} delay={35}>
+              <div style={{ fontSize: 14, color: THEME.textMuted, marginBottom: 8 }}>信号速度</div>
+            </FadeIn>
+            <MinNumber frame={frame} value="430" unit="km/h" delay={38} size={36} />
           </div>
-          <div
-            style={{
-              flex: 1,
-              background: `${THEME.card}70`,
-              border: `1px solid ${THEME.pink}30`,
-              borderRadius: 16,
-              padding: "20px 22px",
-            }}
-          >
-            <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 6 }}>突触数量</div>
-            <AnimatedNumber frame={frame} value="100" unit="亿" color={THEME.pink} delay={48} size={40} />
+          <div>
+            <FadeIn frame={frame} delay={42}>
+              <div style={{ fontSize: 14, color: THEME.textMuted, marginBottom: 8 }}>突触总数</div>
+            </FadeIn>
+            <MinNumber frame={frame} value="100" unit="亿" delay={45} size={36} />
           </div>
         </div>
       </div>
@@ -669,7 +396,6 @@ const NeuronScene: React.FC = () => {
 const EnergyScene: React.FC = () => {
   const frame = useCurrentFrame();
   const sub = SUB_SCENES[2];
-  const glowIntensity = 0.5 + 0.5 * Math.sin(frame * 0.08);
 
   return (
     <AbsoluteFill>
@@ -677,41 +403,38 @@ const EnergyScene: React.FC = () => {
         style={{
           position: "absolute",
           left: LAYOUT.redBoxLeft.x,
-          top: 140,
+          top: 180,
           width: LAYOUT.redBoxLeft.width,
           zIndex: 20,
         }}
       >
-        <AnimatedRuleTag rule={sub.rule} frame={frame} delay={2} />
-        <AnimatedText frame={frame} text="20瓦能耗" color={THEME.text} size={68} delay={10} />
-        <div
-          style={{
-            marginTop: 20,
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              fontSize: 180,
-              fontWeight: 800,
-              color: THEME.accent,
-              textShadow: `0 0 ${60 + glowIntensity * 80}px ${THEME.accent}80`,
-              lineHeight: 1,
-              opacity: spring({ frame: frame - 15, fps: FPS, config: { damping: 10 } }),
-              transform: `scale(${spring({ frame: frame - 15, fps: FPS, config: { damping: 10 } })})`,
-            }}
-          >
-            20
-            <span style={{ fontSize: 80 }}>W</span>
+        <MinRuleTag rule={sub.rule} frame={frame} delay={2} />
+        <FadeIn frame={frame} delay={10}>
+          <div style={{ fontSize: 60, fontWeight: 300, color: THEME.text, lineHeight: 1.1 }}>
+            20瓦能耗
           </div>
-          <div style={{ fontSize: 22, color: THEME.textSecondary, marginTop: 12 }}>
-            大脑静息功耗
-          </div>
+        </FadeIn>
+
+        <div style={{ marginTop: 40, textAlign: "center" }}>
+          <FadeIn frame={frame} delay={15}>
+            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 8 }}>
+              <span style={{ fontSize: 160, fontWeight: 200, color: THEME.text, lineHeight: 1 }}>
+                20
+              </span>
+              <span style={{ fontSize: 60, color: THEME.textSecondary }}>W</span>
+            </div>
+          </FadeIn>
+          <FadeIn frame={frame} delay={20}>
+            <div style={{ fontSize: 18, color: THEME.textMuted, marginTop: 12 }}>
+              大脑静息功耗
+            </div>
+          </FadeIn>
         </div>
-        <div style={{ marginTop: 24 }}>
-          <ListItem frame={frame} text="只够点亮一盏 20W 灯泡" delay={22} color={THEME.warning} />
-          <ListItem frame={frame} text="撑起思考·记忆·情绪" delay={32} />
-          <ListItem frame={frame} text="还有此刻的你" delay={42} />
+
+        <div style={{ marginTop: 32 }}>
+          <MinListItem frame={frame} text="只够点亮一盏 20W 灯泡" delay={25} />
+          <MinListItem frame={frame} text="撑起思考·记忆·情绪" delay={35} />
+          <MinListItem frame={frame} text="还有此刻的你" delay={45} />
         </div>
       </div>
 
@@ -719,40 +442,29 @@ const EnergyScene: React.FC = () => {
         style={{
           position: "absolute",
           left: LAYOUT.redBoxRight.x,
-          top: 140,
+          top: 180,
           width: LAYOUT.redBoxRight.width,
           zIndex: 20,
         }}
       >
-        <AnimatedRuleTag rule="COMPARE" frame={frame} delay={20} color={THEME.accent} />
-        <div
-          style={{
-            background: `${THEME.card}75`,
-            border: `1px solid ${THEME.border}`,
-            borderRadius: 20,
-            padding: "28px 32px",
-          }}
-        >
-          <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 20 }}>
-            ⚡ 能耗对比 (瓦特)
+        <FadeIn frame={frame} delay={25}>
+          <div style={{ fontSize: 14, color: THEME.textMuted, marginBottom: 24, letterSpacing: "0.1em" }}>
+            ENERGY COMPARISON (W)
           </div>
-          <AnimatedBar frame={frame} label="大脑" value={20} color={THEME.accent} delay={25} />
-          <AnimatedBar frame={frame} label="20W 灯泡" value={20} color={THEME.warning} delay={33} />
-          <AnimatedBar frame={frame} label="电脑" value={200} color={THEME.secondary} delay={41} />
-          <AnimatedBar frame={frame} label="手机充电" value={10} color={THEME.primary} delay={49} />
-        </div>
-        <div
-          style={{
-            background: `${THEME.card}70`,
-            border: `1px solid ${THEME.accent}30`,
-            borderRadius: 16,
-            padding: "24px 28px",
-            marginTop: 20,
-          }}
-        >
-          <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 10 }}>每日耗能</div>
-          <AnimatedNumber frame={frame} value="480" unit="Wh" color={THEME.accent} delay={60} size={52} />
-        </div>
+        </FadeIn>
+        <MinBar frame={frame} label="大脑" value={20} delay={28} />
+        <MinBar frame={frame} label="20W 灯泡" value={20} delay={36} />
+        <MinBar frame={frame} label="电脑" value={200} delay={44} />
+        <MinBar frame={frame} label="手机充电" value={10} delay={52} />
+
+        <div style={{ marginTop: 40, height: 1, background: THEME.line }} />
+
+        <FadeIn frame={frame} delay={60}>
+          <div style={{ marginTop: 32 }}>
+            <div style={{ fontSize: 14, color: THEME.textMuted, marginBottom: 8 }}>每日耗能</div>
+            <MinNumber frame={frame} value="480" unit="Wh" delay={62} size={48} />
+          </div>
+        </FadeIn>
       </div>
     </AbsoluteFill>
   );
@@ -761,7 +473,6 @@ const EnergyScene: React.FC = () => {
 const LazyScene: React.FC = () => {
   const frame = useCurrentFrame();
   const sub = SUB_SCENES[3];
-  const shake = Math.sin(frame * 0.2) * 3;
   const system1 = interpolate(frame, [FPS * 2, FPS * 4], [0, 90], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -777,24 +488,21 @@ const LazyScene: React.FC = () => {
         style={{
           position: "absolute",
           left: LAYOUT.redBoxLeft.x,
-          top: 140,
+          top: 180,
           width: LAYOUT.redBoxLeft.width,
           zIndex: 20,
         }}
       >
-        <AnimatedRuleTag rule={sub.rule} frame={frame} delay={2} color={THEME.warning} />
-        <div
-          style={{
-            opacity: spring({ frame: frame - 10, fps: FPS, config: { damping: 12 } }),
-            transform: `translateX(${shake}px)`,
-          }}
-        >
-          <AnimatedText frame={frame} text="大脑特别会偷懒" color={THEME.text} size={64} delay={12} />
-        </div>
-        <div style={{ marginTop: 24 }}>
-          <ListItem frame={frame} text="绝大多数决定没过大脑" color={THEME.warning} delay={22} />
-          <ListItem frame={frame} text="走的后台：习惯和直觉" color={THEME.warning} delay={30} />
-          <ListItem frame={frame} text="科学家称之为 系统1" color={THEME.warning} delay={38} />
+        <MinRuleTag rule={sub.rule} frame={frame} delay={2} />
+        <FadeIn frame={frame} delay={10}>
+          <div style={{ fontSize: 60, fontWeight: 300, color: THEME.text, lineHeight: 1.1 }}>
+            大脑特别会偷懒
+          </div>
+        </FadeIn>
+        <div style={{ marginTop: 32 }}>
+          <MinListItem frame={frame} text="绝大多数决定没过大脑" delay={20} />
+          <MinListItem frame={frame} text="走的后台：习惯和直觉" delay={28} />
+          <MinListItem frame={frame} text="科学家称之为 系统1" delay={36} />
         </div>
       </div>
 
@@ -802,39 +510,37 @@ const LazyScene: React.FC = () => {
         style={{
           position: "absolute",
           left: LAYOUT.redBoxRight.x,
-          top: 140,
+          top: 180,
           width: LAYOUT.redBoxRight.width,
           zIndex: 20,
         }}
       >
-        <AnimatedRuleTag rule="SYSTEM" frame={frame} delay={20} color={THEME.warning} />
-        <div
-          style={{
-            background: `${THEME.card}75`,
-            border: `1px solid ${THEME.border}`,
-            borderRadius: 20,
-            padding: "28px 32px",
-          }}
-        >
-          <div style={{ fontSize: 16, color: THEME.textMuted, fontFamily: "monospace", letterSpacing: "0.2em", marginBottom: 20 }}>
-            决策系统分布
+        <FadeIn frame={frame} delay={25}>
+          <div style={{ fontSize: 14, color: THEME.textMuted, marginBottom: 24, letterSpacing: "0.1em" }}>
+            DECISION SYSTEMS
           </div>
-          <AnimatedBar frame={frame} label="系统1 · 直觉" value={system1} color={THEME.warning} delay={25} />
-          <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 14 }}>快速·自动·无意识</div>
-          <AnimatedBar frame={frame} label="系统2 · 理性" value={system2} color={THEME.primary} delay={25} />
-          <div style={{ fontSize: 16, color: THEME.textMuted }}>缓慢·刻意·费精力</div>
-        </div>
-        <div
-          style={{
-            textAlign: "center",
-            marginTop: 24,
-          }}
-        >
-          <AnimatedNumber frame={frame} value="90%" color={THEME.warning} delay={45} size={80} />
-          <div style={{ fontSize: 22, color: THEME.textSecondary, marginTop: 8 }}>
-            的决定靠系统1
+        </FadeIn>
+        <MinBar frame={frame} label="系统1 · 直觉" value={system1} delay={28} />
+        <FadeIn frame={frame} delay={30}>
+          <div style={{ fontSize: 14, color: THEME.textMuted, marginBottom: 16 }}>快速·自动·无意识</div>
+        </FadeIn>
+        <MinBar frame={frame} label="系统2 · 理性" value={system2} delay={35} />
+        <FadeIn frame={frame} delay={37}>
+          <div style={{ fontSize: 14, color: THEME.textMuted, marginBottom: 40 }}>缓慢·刻意·费精力</div>
+        </FadeIn>
+
+        <div style={{ height: 1, background: THEME.line }} />
+
+        <FadeIn frame={frame} delay={45}>
+          <div style={{ marginTop: 32, textAlign: "center" }}>
+            <MinNumber frame={frame} value="90%" delay={48} size={72} />
+            <FadeIn frame={frame} delay={52}>
+              <div style={{ fontSize: 18, color: THEME.textSecondary, marginTop: 8 }}>
+                的决定靠系统1
+              </div>
+            </FadeIn>
           </div>
-        </div>
+        </FadeIn>
       </div>
     </AbsoluteFill>
   );
@@ -842,12 +548,10 @@ const LazyScene: React.FC = () => {
 
 const OutroScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const fadeIn = spring({ frame, fps: FPS, config: { damping: 14 } });
   const fadeOut = interpolate(frame, [FPS * 14, FPS * 17], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const glowPulse = 0.5 + 0.5 * Math.sin(frame * 0.06);
 
   return (
     <AbsoluteFill style={{ opacity: fadeOut }}>
@@ -855,21 +559,26 @@ const OutroScene: React.FC = () => {
         style={{
           position: "absolute",
           left: LAYOUT.redBoxLeft.x,
-          top: 180,
+          top: 200,
           width: LAYOUT.redBoxLeft.width,
           zIndex: 20,
-          opacity: fadeIn,
         }}
       >
-        <AnimatedRuleTag rule="OUTRO" frame={frame} delay={2} />
-        <AnimatedText frame={frame} text="随身携带的宇宙" color={THEME.text} size={72} delay={10} />
-        <div style={{ marginTop: 20 }}>
-          <AnimatedText frame={frame} text="你恰恰是它的主人" color={THEME.primary} size={56} delay={20} />
-        </div>
-        <div style={{ marginTop: 30 }}>
-          <ListItem frame={frame} text="1.4 公斤 · 宇宙奇迹" delay={50} />
-          <ListItem frame={frame} text="860 亿 · 神经之海" delay={60} color={THEME.secondary} />
-          <ListItem frame={frame} text="20W · 点亮思考" delay={70} color={THEME.accent} />
+        <MinRuleTag rule="OUTRO" frame={frame} delay={2} />
+        <FadeIn frame={frame} delay={8}>
+          <div style={{ fontSize: 68, fontWeight: 300, color: THEME.text, lineHeight: 1.1 }}>
+            随身携带的宇宙
+          </div>
+        </FadeIn>
+        <FadeIn frame={frame} delay={18}>
+          <div style={{ fontSize: 48, fontWeight: 300, color: THEME.textSecondary, marginTop: 16 }}>
+            你恰恰是它的主人
+          </div>
+        </FadeIn>
+        <div style={{ marginTop: 40 }}>
+          <MinListItem frame={frame} text="860 亿神经元 协同工作" delay={35} />
+          <MinListItem frame={frame} text="20W 能耗 点亮思考之光" delay={45} />
+          <MinListItem frame={frame} text="1.4KG 宇宙奇迹" delay={55} />
         </div>
       </div>
 
@@ -877,79 +586,36 @@ const OutroScene: React.FC = () => {
         style={{
           position: "absolute",
           left: LAYOUT.redBoxRight.x,
-          top: 140,
+          top: 220,
           width: LAYOUT.redBoxRight.width,
           zIndex: 20,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 20,
-          }}
-        >
-          <div
-            style={{
-              background: `${THEME.card}75`,
-              border: `1px solid ${THEME.primary}40`,
-              borderRadius: 16,
-              padding: "22px 28px",
-              opacity: spring({ frame: frame - 30, fps: FPS, config: { damping: 14 } }),
-            }}
-          >
-            <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 8 }}>WEIGHT</div>
-            <AnimatedNumber frame={frame} value="1.4" unit="KG" color={THEME.primary} delay={35} size={56} />
-          </div>
-          <div
-            style={{
-              background: `${THEME.card}75`,
-              border: `1px solid ${THEME.secondary}40`,
-              borderRadius: 16,
-              padding: "22px 28px",
-              opacity: spring({ frame: frame - 50, fps: FPS, config: { damping: 14 } }),
-            }}
-          >
-            <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 8 }}>NEURONS</div>
-            <AnimatedNumber frame={frame} value="860" unit="亿" color={THEME.secondary} delay={55} size={56} />
-          </div>
-          <div
-            style={{
-              background: `${THEME.card}75`,
-              border: `1px solid ${THEME.accent}40`,
-              borderRadius: 16,
-              padding: "22px 28px",
-              opacity: spring({ frame: frame - 70, fps: FPS, config: { damping: 14 } }),
-            }}
-          >
-            <div style={{ fontSize: 16, color: THEME.textMuted, marginBottom: 8 }}>ENERGY</div>
-            <AnimatedNumber frame={frame} value="20" unit="W" color={THEME.accent} delay={75} size={56} />
-          </div>
-          <div
-            style={{
-              textAlign: "center",
-              marginTop: 16,
-              opacity: spring({ frame: frame - 100, fps: FPS, config: { damping: 14 } }),
-            }}
-          >
-            <div
-              style={{
-                fontSize: 24,
-                color: THEME.warning,
-                fontWeight: 600,
-                textShadow: `0 0 ${20 + glowPulse * 30}px ${THEME.warning}60`,
-              }}
-            >
-              它一直都在
+        <FadeIn frame={frame} delay={25}>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontSize: 32, fontWeight: 300, color: THEME.text, lineHeight: 1.4 }}>
+              正因为没过脑子<br />
+              <span style={{ color: THEME.textSecondary }}>才这么高效</span>
             </div>
           </div>
-        </div>
+        </FadeIn>
+
+        <div style={{ marginTop: 48, height: 1, background: THEME.line }} />
+
+        <FadeIn frame={frame} delay={60}>
+          <div style={{ marginTop: 32, fontSize: 18, color: THEME.textSecondary, lineHeight: 1.8 }}>
+            你的大脑就是<br />
+            <span style={{ color: THEME.text }}>宇宙中最复杂的结构</span><br />
+            而你，就是它的主人
+          </div>
+        </FadeIn>
       </div>
     </AbsoluteFill>
   );
 };
 
-const BottomBar: React.FC<{ frame: number }> = ({ frame }) => {
+const BottomBar: React.FC = () => {
+  const frame = useCurrentFrame();
   const subtitles = [
     { start: 0, end: 196, text: "你有没有想过，我们头顶这个重约1.4公斤" },
     { start: 196, end: 307, text: "摸起来像豆腐一样软的东西" },
@@ -974,15 +640,12 @@ const BottomBar: React.FC<{ frame: number }> = ({ frame }) => {
   ];
 
   const current = subtitles.find((s) => frame >= s.start && frame < s.end);
-
   const subtitleOpacity = current
     ? interpolate(frame, [current.start, current.start + 12], [0, 1], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })
     : 0;
-
-  const progress = ((frame / TOTAL_FRAMES) * 100);
 
   return (
     <div
@@ -991,164 +654,36 @@ const BottomBar: React.FC<{ frame: number }> = ({ frame }) => {
         left: 0,
         top: LAYOUT.blueBox.top,
         width: CANVAS_WIDTH,
-        height: LAYOUT.blueBox.height + CANVAS_HEIGHT - (LAYOUT.blueBox.top + LAYOUT.blueBox.height),
+        height: CANVAS_HEIGHT - LAYOUT.blueBox.top,
         zIndex: 80,
-        background: `linear-gradient(180deg, ${THEME.dark}00 0%, ${THEME.dark}90 15%, ${THEME.dark}95 50%, ${THEME.dark}98 100%)`,
+        background: `linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.9) 30%)`,
         pointerEvents: "none",
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: 4,
-          background: `linear-gradient(90deg, ${THEME.primary}60, ${THEME.secondary}60, ${THEME.accent}60)`,
-          boxShadow: `0 0 16px ${THEME.primary}50`,
-        }}
-      />
       {current && (
         <div
           style={{
             position: "absolute",
-            top: 20,
+            top: 30,
             left: 150,
             right: 150,
-            padding: "20px 50px",
-            background: `${THEME.dark}88`,
-            border: `1px solid ${THEME.border}`,
-            borderRadius: 16,
-            backdropFilter: "blur(12px)",
             textAlign: "center",
             opacity: subtitleOpacity,
-            boxShadow: `0 0 40px ${THEME.primary}15`,
           }}
         >
           <span
             style={{
               color: THEME.text,
-              fontSize: 38,
-              letterSpacing: "0.03em",
-              fontWeight: 500,
+              fontSize: 36,
+              fontWeight: 300,
+              letterSpacing: "0.02em",
+              lineHeight: 1.5,
             }}
           >
             {current.text}
           </span>
         </div>
       )}
-      <div
-        style={{
-          position: "absolute",
-          bottom: 20,
-          left: 60,
-          right: 60,
-          height: 4,
-          backgroundColor: `${THEME.border}`,
-          borderRadius: 2,
-        }}
-      >
-        <div
-          style={{
-            width: `${Math.min(progress, 100)}%`,
-            height: "100%",
-            background: `linear-gradient(90deg, ${THEME.primary}, ${THEME.secondary}, ${THEME.accent})`,
-            borderRadius: 2,
-            boxShadow: `0 0 16px ${THEME.primary}80`,
-          }}
-        />
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          bottom: 36,
-          right: 60,
-          fontSize: 18,
-          fontFamily: "monospace",
-          color: THEME.textMuted,
-        }}
-      >
-        {String(Math.floor(frame / FPS)).padStart(2, "0")}:{String(frame % FPS).padStart(2, "0")} / {String(Math.floor(TOTAL_FRAMES / FPS)).padStart(2, "0")}:00
-      </div>
     </div>
-  );
-};
-
-const TechHUD: React.FC<{ frame: number }> = ({ frame }) => {
-  const { fps } = useVideoConfig();
-  const timeSeconds = Math.floor(frame / fps);
-  const pulse = spring({ frame, fps: FPS, config: { damping: 100 } });
-
-  return (
-    <>
-      <div
-        style={{
-          position: "absolute",
-          top: 20,
-          left: 20,
-          width: 60,
-          height: 60,
-          borderLeft: `3px solid ${THEME.primary}`,
-          borderTop: `3px solid ${THEME.primary}`,
-          zIndex: 100,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: 20,
-          right: 20,
-          width: 60,
-          height: 60,
-          borderRight: `3px solid ${THEME.primary}`,
-          borderTop: `3px solid ${THEME.primary}`,
-          zIndex: 100,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: 28,
-          left: "50%",
-          transform: "translateX(-50%)",
-          fontSize: 20,
-          fontFamily: "monospace",
-          color: THEME.primary,
-          letterSpacing: "0.25em",
-          padding: "8px 28px",
-          background: `${THEME.dark}70`,
-          border: `1px solid ${THEME.primary}40`,
-          borderRadius: 6,
-          zIndex: 100,
-        }}
-      >
-        BRAIN FACTS
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 32,
-          right: 90,
-          display: "flex",
-          alignItems: "center",
-          gap: 16,
-          zIndex: 100,
-        }}
-      >
-        <div
-          style={{
-            width: 8 + pulse * 4,
-            height: 8 + pulse * 4,
-            borderRadius: "50%",
-            backgroundColor: THEME.accent,
-            boxShadow: `0 0 16px ${THEME.accent}`,
-          }}
-        />
-        <span style={{ color: THEME.primary, fontSize: 18, fontFamily: "monospace" }}>
-          {String(Math.floor(timeSeconds / 60)).padStart(2, "0")}:
-          {String(timeSeconds % 60).padStart(2, "0")}
-        </span>
-      </div>
-    </>
   );
 };

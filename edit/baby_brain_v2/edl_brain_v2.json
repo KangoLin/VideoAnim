@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "sources": {
+    "source": "C:/Users/xgame/Desktop/kling_20260731_作品_表情平静_自信的婴儿_2732_0.mp4"
+  },
+  "ranges": [
+    {
+      "source": "source",
+      "start": 0.0,
+      "end": 78.0,
+      "beat": "FULL",
+      "quote": "完整保留78秒大脑科普口播",
+      "reason": "旁白连贯无口误，保留全片仅做后期科技风包装"
+    }
+  ],
+  "grade": "",
+  "overlays": [
+    {"file": "animations_brain_v2/slot_1/render.mov", "start_in_output": 0.5, "duration": 3.0},
+    {"file": "animations_brain_v2/slot_2/render.mov", "start_in_output": 2.5, "duration": 7.5},
+    {"file": "animations_brain_v2/slot_3/render.mov", "start_in_output": 10.5, "duration": 8.5},
+    {"file": "animations_brain_v2/slot_4/render.mov", "start_in_output": 19.5, "duration": 7.0},
+    {"file": "animations_brain_v2/slot_5/render.mov", "start_in_output": 28.5, "duration": 10.0},
+    {"file": "animations_brain_v2/slot_6/render.mov", "start_in_output": 52.0, "duration": 14.0},
+    {"file": "animations_brain_v2/slot_7/render.mov", "start_in_output": 70.0, "duration": 8.0}
+  ],
+  "subtitles": "master.ass",
+  "total_duration_s": 78.0
+}
